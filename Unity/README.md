@@ -1,10 +1,10 @@
-# Gridline GP | Unity 9.1
+# Gridline GP | Unity 9.2
 
 ## Teams
 
-Select **Teams** on the main menu. Volt, Corsa and Solar each have a one-driver launch photo generated for Gridline and a separate **Live 3D** preview with your driver and car. Tap **Full** to hide controls and tap again to return. The photos have fixed faces and numbers. Live 3D shows the procedural models used by the game.
+Select **Teams** on the main menu. Volt, Corsa, Solar, Jade, Nova, Frost, Titan, Pulse, Viper, Regal, Tidal and Orbit each have a one-driver launch photo generated for Gridline and a separate **Live 3D** preview with your driver and car. Tap **Full** to hide controls and tap again to return. The photos have fixed faces and numbers. Live 3D shows the procedural models used by the game.
 
-**Back** restores your previous look. **Apply Team Kit** saves new paint, wrap, wheel finish, carbon coverage, helmet and suit colours. Your race number, driver identity, car, upgrades and career records stay intact. The team badge follows the matching paint, trim and pattern combination. Changing any of these can remove the badge. Season targets are personal goals with no extra payout. Test with Tools/TeamTest.cs and Design.cs.
+A mint dot marks the fitted livery. **Back** restores your previous look. **Apply Team Kit** saves new paint, wrap, wheel finish, carbon coverage, helmet and suit colours. Your race number, driver identity, car, upgrades and career records stay intact. The team badge follows the matching paint, trim and pattern combination. Changing any of these can remove the badge. Season targets are personal goals with no extra payout. Test with Tools/TeamTest.cs and Design.cs.
 
 
 A C# open-wheel racing prototype for mobile and desktop. Try a time trial on one of ten circuits, tune steering response and brake bias, or race friends on a private network. [First drive and test plan](START-HERE.md).

@@ -72,7 +72,7 @@ public partial class World {
         else if(shot==3){eye=new Vector3(0,.55f,8.5f);aim=new Vector3(0,.61f,0);fov=photo?13:17;}
         else if(shot==4){eye=new Vector3(9.6f,1.04f,4.25f);fov=photo?19:29;}
         else if(shot==5){aim=new Vector3(.54f,.27f,2.26f);eye=new Vector3(1.31f,.72f,3.18f);fov=32;}
-        if(lineup&&!photo){fov*=1.12f;aim.y=.43f;}
+        if(lineup&&!photo){fov*=1.12f;aim.y=.31f;}
         lens.fieldOfView=fov;
         lens.transform.position=bay.position+eye;lens.transform.LookAt(bay.position+aim);
         if(!photo){

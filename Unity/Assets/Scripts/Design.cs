@@ -21,14 +21,29 @@ public struct Design {
     }
     // A longitudinal texture projected over the nose, cowl and flanks.
     static readonly string[] glyphs={"75557","26227","71747","71717","55711","74717","74757","71111","75757","75717"};
-    public int StudioTeam => body==6&&trim==7&&pattern==3?0:body==0&&trim==5&&pattern==1?1:body==2&&trim==6&&pattern==2?2:-1;
+    public static readonly string[] Teams={"VOLT","CORSA","SOLAR","JADE","NOVA","FROST","TITAN","PULSE","VIPER","REGAL","TIDAL","ORBIT"};
+    static readonly int[] primary={6,0,2,3,4,5,10,8,11,9,1,7};
+    static readonly int[] secondary={7,5,6,9,5,1,0,6,6,6,7,4};
+    static readonly int[] stripe={3,1,2,1,4,5,2,3,5,1,4,2};
+    static readonly int[] textile={1,0,2,3,4,5,5,4,3,2,1,1};
+    static readonly int[] byPaint={1,10,2,3,4,5,0,11,7,9,6,8};
+    public int StudioTeam {
+        get{
+            if((uint)body>=12)return -1;
+            int i=byPaint[body];
+            return trim==secondary[i]&&pattern==stripe[i]?i:-1;
+        }
+    }
+    public int KitColor(int index,bool lid){
+        int id=StudioTeam;
+        if(id<0||index!=textile[id])return index;
+        return id==0&&lid?7:body;
+    }
     public static Design TeamLook(int id,Design current){
-        if(id<0||id>2)throw new System.ArgumentOutOfRangeException();
-        current.body=id==0?6:id==1?0:2;
-        current.trim=id==0?7:id==1?5:6;
-        current.pattern=id==0?3:id;
-        current.helmet=current.suit=id==0?1:id==1?0:2;
-        current.carbon=0;current.rims=0;current.finish=id==0?1:0;
+        if(id<0||id>=Teams.Length)throw new System.ArgumentOutOfRangeException();
+        current.body=primary[id];current.trim=secondary[id];current.pattern=stripe[id];
+        current.helmet=current.suit=textile[id];
+        current.carbon=0;current.rims=0;current.finish=id==0?1:id==6||id==9?2:0;
         return current;
     }
     public int InkAt(int x,int y){
@@ -49,6 +64,17 @@ public struct Design {
         }
         if(StudioTeam==1)return u>6&&u<15||u>123&&u<138?1:0;
         if(StudioTeam==2)return u>64&&((y+u)%164)<82?1:0;
+        switch(StudioTeam){
+            case 3:return u<10||u>105&&u<123?1:0;
+            case 4:return (u+wave[y]+100)%106<18?1:0;
+            case 5:return u<21||y>308&&u>85?1:0;
+            case 6:return u>35&&u<47||u+y/3>302?1:0;
+            case 7:return (u+2*y)%131<35?1:0;
+            case 8:return u>70&&((u/28+y/28)%2==0)||u<9?1:0;
+            case 9:return u>93||u<19?1:0;
+            case 10:return (u+wave[y]+60)%94<25?1:0;
+            case 11:return u>25+System.Math.Abs(y%200-100)?1:0;
+        }
         int sweep=u+(y-240)*3/5;
         switch(pattern){
             case 1:return u<13||u>=144&&u<178?1:u<20||u>=178&&u<184?2:0;

@@ -11,11 +11,14 @@ public partial class World {
     static readonly Dictionary<char,string> letters=new Dictionary<char,string>{
         {'V',"062046"},{'O',"103041453616050110"},{'L',"060040"},{'T',"0646 2620"},
         {'C',"461605011040"},{'R',"00063645443303 2340"},{'S',"46160504133342413000"},
-        {'A',"002640 1333"}
+        {'A',"002640 1333"},{'J',"06464130100102"},{'D',"00062645312000"},
+        {'E',"46060040 0333"},{'N',"00064046"},{'F',"000646 0333"},
+        {'I',"0646 2620 0040"},{'P',"00063645443303"},{'U',"060110304146"},
+        {'G',"461605011030414323"},{'B',"00063645443303 3342413000"}
     };
     void Wordmarks(Transform parent,bool cloth){
-        string[] titles={"VOLT","CORSA","SOLAR"};
-        for(int id=0;id<3;id++){
+        var titles=Design.Teams;
+        for(int id=0;id<titles.Length;id++){
             var verts=new List<Vector3>();var tris=new List<int>();
             string title=titles[id];
             float unit=(cloth?.215f:.585f)/(title.Length*6-2);
@@ -60,7 +63,7 @@ public partial class World {
             meshes.Add(mesh);
             var go=Group("Team print "+id,parent).gameObject;
             go.AddComponent<MeshFilter>().sharedMesh=mesh;
-            var r=go.AddComponent<MeshRenderer>();r.sharedMaterial=Paint("F6F3E7");
+            var r=go.AddComponent<MeshRenderer>();r.sharedMaterial=Paint(id==5||id==6||id==8||id==9||id==11?"151B28":"F6F3E7");
             r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
             go.SetActive(id==studioMark);
         }

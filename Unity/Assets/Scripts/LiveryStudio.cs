@@ -51,8 +51,8 @@ public partial class World {
             }else if(m==Paint("493F3F")){
                 block.SetColor("_BaseColor",Shade(d.rims==0?6:d.rims==1?9:d.rims==2?10:d.trim));
                 block.SetFloat("_Smoothness",.67f);block.SetFloat("_Metallic",.57f);
-            }else if(m==Paint("FCDD37"))block.SetColor("_BaseColor",Shade(d.StudioTeam==0&&d.helmet==1?7:d.helmet));
-            else if(m==Paint("313F55"))block.SetColor("_BaseColor",Shade(d.StudioTeam==0&&d.suit==1?6:d.suit));
+            }else if(m==Paint("FCDD37"))block.SetColor("_BaseColor",Shade(d.KitColor(d.helmet,true)));
+            else if(m==Paint("313F55"))block.SetColor("_BaseColor",Shade(d.KitColor(d.suit,false)));
             else continue;
             r.SetPropertyBlock(block);
         }
