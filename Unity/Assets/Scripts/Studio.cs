@@ -37,7 +37,7 @@ public partial class World {
             Part(shell,red,new Vector3(.92f*s,.288f,2.51f),new Vector3(.103f,.046f,.53f)).localRotation=Quaternion.Euler(7,0,0);
             Part(shell,carbon,new Vector3(.139f*s,.99f,-.38f),new Vector3(.036f,.078f,.5f));
         }
-        Part(shell,"EDECEF",new Vector3(0,1.085f,-2.393f),new Vector3(1.09f,.028f,.042f)).localRotation=Quaternion.Euler(-36,0,0);
+        Part(shell,"EDECEF",new Vector3(0,1.107f,-2.43f),new Vector3(1.09f,.012f,.022f)).localRotation=Quaternion.Euler(-36,0,0);
         Part(shell,"FCDD37",new Vector3(0,1.246f,-.32f),new Vector3(.31f,.048f,.095f));
         Part(shell,carbon,new Vector3(0,1.192f,-.318f),new Vector3(.05f,.126f,.068f));
         Part(shell,"BBC0CD",new Vector3(0,.61f,-2.02f),new Vector3(.155f,.23f,.155f),PrimitiveType.Cylinder).localRotation=Quaternion.Euler(90,0,0);

@@ -153,7 +153,7 @@ public partial class GridlineGame : MonoBehaviour {
         Mirror(racing&&high&&quality==2&&countdown<-.6f&&view!=3);
         Transform t=world.car;
         if(page==2)FitPilot();
-        if(world.Showroom(cam,page==6||page==1||page==2||page==5,page==2,spinView,profile.helmet,profile.suit,garageShot,page==6?wideTeam:photo,closePilot,page==6))return;
+        if(world.Showroom(cam,page==6||page==1||page==2||page==5,page==2,spinView,profile.helmet,profile.suit,garageShot,page==6?wideTeam:photo,closePilot,page==6,page==6&&!liveTeam?0:quality))return;
         world.WeatherView(cam,drive,menu||waiting||ended?0:(float)grid.rain,Time.time);
         if(awarded){world.Ceremony(cam,SinceFlag);return;}
         if(!menu&&!waiting&&!ended&&countdown>1.1f){
@@ -232,7 +232,7 @@ public partial class GridlineGame : MonoBehaviour {
             Fill(new Rect(14,top,6,442),Accent);
             Label(new Rect(40,top+13,234,64),"GRIDLINE GP",31,Color.white);
             if(Button(new Rect(273,top+22,121,45),"TEAMS",true))OpenTeams();
-            Label(new Rect(42,top+75,345,30), "V9.2    /    "+modes[mode]+"    /    "+(selected+1).ToString("00")+"    OF    10",16,Soft);
+            Label(new Rect(42,top+75,345,30), "V10.0    /    "+modes[mode]+"    /    "+(selected+1).ToString("00")+"    OF    10",16,Soft);
             Label(new Rect(40,top+110,378,44),tracks[selected].name,25,Color.white);
             Label(new Rect(42,top+145,360,26),(tracks[selected].length/1000).ToString("F3")+" km     "+tracks[selected].time.ToUpperInvariant(),18,Soft);
             if(Button(new Rect(40,top+193,354,46),"CHANGE CIRCUIT")){preview=selected;choosing=true;}

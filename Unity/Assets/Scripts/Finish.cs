@@ -28,8 +28,8 @@ public partial class GridlineGame {
     void Exposure(){
         if(!high)return;
         bool night=tracks[selected].time=="night";
-        colour.postExposure.value=page==1||page==2||page==5?.12f:night?.62f:.14f;
-        glare.intensity.value=night?.56f:.16f;
+        colour.postExposure.value=page==1||page==2||page==5||page==6?.24f:night?.62f:.14f;
+        glare.intensity.value=page==1||page==2||page==5||page==6?.24f:night?.56f:.16f;
         blur.intensity.value=menu||paused||ended?0:.22f*Mathf.InverseLerp(20,88,(float)drive.speed);
     }
 }

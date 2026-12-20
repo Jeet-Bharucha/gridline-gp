@@ -28,7 +28,7 @@ Shader "Gridline/Coachwork" {
    float4 _BaseColor,_BaseMap_ST;
    float _Carbon,_Smoothness,_Metallic,_Cutoff,_Cull;
    CBUFFER_END
-   float _GridStudio;
+   float _GridStudio, _GridWet;
    struct Vary {
     float4 clipPos:SV_POSITION;
     float3 world:TEXCOORD0;
@@ -49,6 +49,18 @@ Shader "Gridline/Coachwork" {
    }
    half4 frag(Vary i):SV_Target{
     float3 n=normalize(i.normal),v=GetWorldSpaceNormalizeViewDir(i.world);
+    // Beads cling to upward-facing lacquer. Fade before subpixel highlights shimmer.
+    float2 cell=i.local.xz*108;
+    float resolved=1-smoothstep(.28,1.05,length(fwidth(cell)));
+    half wet=saturate(_GridWet);
+    if(wet>.025 && resolved>0 && n.y>.08){
+     float3 hash=frac(floor(cell).xyx*float3(.1031,.103,.0973));
+     hash+=dot(hash,hash.yzx+33.33);
+     float2 jitter=frac((hash.xx+hash.yz)*hash.zy);
+     float2 delta=frac(cell)-.2-.6*jitter;
+     float bead=1-smoothstep(.003,.032,dot(delta,delta));
+     n=normalize(n+TransformObjectToWorldDir(float3(delta.x,0,delta.y),false)*bead*resolved*wet*n.y*3.2);
+    }
     float3 r=reflect(-v,n);
     half4 wrap=SAMPLE_TEXTURE2D(_BaseMap,sampler_BaseMap,i.uv);
     half3 albedo=wrap.rgb*_BaseColor.rgb;
@@ -65,6 +77,7 @@ Shader "Gridline/Coachwork" {
     half3 fibre=half3(.042,.047,.057)*max(.12,1.78*weave.r+sheen*1.25);
     albedo=lerp(albedo,fibre,mask);
     half gloss=saturate(_Smoothness+mask*(weave.b-.5)*.21);
+    gloss=lerp(gloss,.955,wet*.72);
     half metal=lerp(_Metallic,.12,mask);
     half nv=saturate(dot(n,v));
     half rim=pow(1-nv,4);
@@ -92,7 +105,13 @@ Shader "Gridline/Coachwork" {
     half3 rgb=albedo*(1-metal*.65)*(ambient+lit*nl);
     rgb+=env*spec*(.32+.68*gloss);
     rgb+=lit*nl*(f0*pow(nh,12+gloss*gloss*215)*3+pow(nh,450)*.65*gloss);
-    rgb+=env*(.025+.08*rim)*gloss*gloss;
+    // Dielectric top layer with an independent, narrow light lobe.
+    half coat=(.035+.965*pow(1-nv,5))*smoothstep(.24,.88,gloss);
+    half alpha=max(.045,(1-gloss)*.37);
+    float a2=alpha*alpha;
+    float denom=1+nh*nh*(a2-1);
+    float distribution=a2/max(.00001,3.14159*denom*denom);
+    rgb=rgb*(1-coat*.5)+coat*(env+lit*nl*min(22.0,distribution*.25));
     return half4(MixFog(rgb,i.fog),1);
    }
    ENDHLSL

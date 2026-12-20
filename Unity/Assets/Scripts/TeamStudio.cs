@@ -19,7 +19,7 @@ public partial class GridlineGame {
         world.Custom(d.KitColor(d.helmet,true),d.KitColor(d.suit,false),d.kit);
     }
     void OpenTeams(){
-        page=6;wideTeam=liveTeam=photo=false;
+        page=6;wideTeam=photo=false;liveTeam=true;
         PreviewTeam(Mathf.Max(0,CurrentDesign.StudioTeam));
     }
     void PreviewTeam(int id){

@@ -28,8 +28,10 @@ public partial class World {
             lamp.transform.position=car.position+Vector3.up*4.8f+car.forward*4;
             rain=0;
         }
+        Shader.SetGlobalFloat("_GridWet",rain);
         var road=palette["343942"];
-        road.SetFloat("_Smoothness",.34f+.62f*rain);
+        road.color=Color.Lerp(new Color(.332f,.341f,.358f),new Color(.212f,.231f,.256f),rain);
+        road.SetFloat("_Smoothness",.34f+.65f*rain);
         road.SetFloat("_BumpScale",1-rain*.75f);
         key.intensity=strength*(1-rain*.59f);
         RenderSettings.fogDensity=.0027f+.003f*rain;

@@ -1,4 +1,10 @@
-# Gridline GP | Unity 9.2
+# Gridline GP | Unity 10.0
+
+## Live graphics preview
+
+Teams opens in live 3D. Artwork switches to a static illustration. All twelve teams share the revised chassis. Sport and Ultra render a mirrored garage floor at 448 and 768 pixels wide respectively. Lite skips the extra camera. Only the garage uses this camera. The slab uses layer 2 (Ignore Raycast). Rain darkens the asphalt and adds fine highlights to close-up bodywork.
+
+On device, compare Sport with Lite in the garage, rotate the car and check wheel contact, then switch to a wet session and back to dry. Check the reflection orientation, frame pacing and shader support on Metal before distribution. The driver and body are still procedural models.
 
 ## Teams
 

@@ -54,7 +54,7 @@ public static class GridlinePhone {
             string priorTeam=PlayerSettings.iOS.appleDeveloperTeamID;
             bool priorSigning=PlayerSettings.iOS.appleEnableAutomaticSigning;
             try{
-                PlayerSettings.bundleVersion="9.2.0";
+                PlayerSettings.bundleVersion="10.0.0";
                 PlayerSettings.iOS.appleDeveloperTeamID=team;
                 PlayerSettings.iOS.appleEnableAutomaticSigning=true;
                 var result=BuildPipeline.BuildPlayer(new[]{Scene},output,BuildTarget.iOS,options);

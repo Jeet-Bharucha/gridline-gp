@@ -10,6 +10,7 @@ public partial class World {
     static readonly string[] dyes={"221B18","54301F","A76A37","D5B476","6C3024","97948C"};
     // Closed horizontal cross sections. Each row is height, half width, half depth, fore/aft offset.
     Transform Tailor(Transform parent,string mat,float side,params Vector4[] rows){
+        if(rows.Length>=4)rows=Fair(rows);
         const int n=36;
         var v=new Vector3[n*rows.Length];var uv=new Vector2[v.Length];
         var tri=new int[(rows.Length-1)*n*6+(n-2)*6];int k=0;
@@ -17,6 +18,13 @@ public partial class World {
             var row=rows[j];float a=i*(2*Mathf.PI/n);
             int p=j*n+i,b=j*n+(i+1)%n;
             v[p]=new Vector3(side+Mathf.Sin(a)*row.y,row.x,row.w+Mathf.Cos(a)*row.z);
+            if(mat==Suit){
+                // Crease bands collect around elbows, waist, cuffs and knees.
+                float h=row.x;
+                float zone=h<0?Mathf.Abs(h+.29f):Mathf.Min(Mathf.Abs(h-.47f),Mathf.Abs(h-1.07f));
+                float fold=.0042f*Mathf.Exp(-zone*zone*58)*Mathf.Sin(h*125+2*Mathf.Sin(a*3+h*12));
+                v[p]+=new Vector3(Mathf.Sin(a)*fold,0,Mathf.Cos(a)*fold);
+            }
             if(mat==Skin&&row.x>1.53f&&row.z>.035f){
                 // Blend cheekbones, temples and chin into the face contour.
                 float x=Mathf.Abs(v[p].x),y=row.x;
@@ -129,6 +137,15 @@ public partial class World {
                 new Vector3(.072f-.012f*j,.012f,.007f)).localRotation=Quaternion.Euler(0,s*30,0);
         }
         Part(model,Boot,new Vector3(0,1.223f,.125f),new Vector3(.009f,.357f,.01f)).localRotation=Quaternion.Euler(6,0,0);
+        // Collar piping, belt hardware, and the stitched placket.
+        Tailor(model,Panel,0,new Vector4(1.478f,.09f,.085f,0),new Vector4(1.486f,.087f,.083f,0));
+        Part(model,"858E96",new Vector3(0,1.02f,.112f),new Vector3(.059f,.037f,.009f));
+        Part(model,Boot,new Vector3(0,1.02f,.118f),new Vector3(.039f,.022f,.005f));
+        for(int i=0;i<16;i++){
+            float h=1.06f+i*.015f;
+            float z=Mathf.Lerp(.102f,.142f,(h-1.06f)/.26f);
+            Part(model,"858E96",new Vector3(0,h,z+.003f),new Vector3(.005f,.005f,.004f));
+        }
         MergeParts(model);
         Wordmarks(model,true);
         var sleeves=Group("Sleeves",model);

@@ -5,6 +5,7 @@ namespace Gridline {
 public partial class World {
     // Cross sections are (longitudinal station, centre height, half width, half height).
     Transform Body(string label,string finish,float centre,params Vector4[] sections){
+        if(label=="Survival cell and nose"||label=="Engine cover"||label=="Undercut sidepod")sections=Fair(sections);
         const int n=40;
         var pos=new List<Vector3>();var ids=new List<int>();
         for(int i=0;i<sections.Length;i++){
@@ -69,8 +70,6 @@ public partial class World {
             Link(new Vector3(s*.035f,.664f,1.24f),new Vector3(s*.035f,.79f,1.225f),.008f);
             Part(shell,black,new Vector3(s*.83f,.174f,-.08f),new Vector3(.045f,.11f,1.75f));
             Link(new Vector3(s*.12f,.5f,-1.86f),new Vector3(s*.14f,.93f,-2.17f),.078f);
-            Part(shell,red,new Vector3(s*.554f,.91f,-2.182f),new Vector3(.04f,.445f,.525f));
-            Part(shell,black,new Vector3(s*.963f,.22f,2.44f),new Vector3(.045f,.255f,.64f));
             foreach(int e in new[]{-1,1}){
                 float z=e*1.72f;
                 var hub=Group("Upright",car);hub.localPosition=new Vector3(s*.83f,.36f,z);
@@ -104,8 +103,7 @@ public partial class World {
             Link(new Vector3(.09f*side,.97f,-.68f),new Vector3(.18f*side,.72f,-1.36f),.023f,"EDECEF");
             Part(shell,"EDECEF",new Vector3(side*.555f,.82f,-2.44f),new Vector3(.042f,.163f,.044f));
         }
-        Part(shell,black,new Vector3(0,.83f,-2.105f),new Vector3(1.09f,.059f,.373f)).localRotation=Quaternion.Euler(-10,0,0);
-        Part(shell,red,new Vector3(0,1.015f,-2.295f),new Vector3(1.1f,.055f,.247f)).localRotation=Quaternion.Euler(-36,0,0);
+        AeroHardware();
         Part(shell,black,new Vector3(0,.48f,-2.155f),new Vector3(.957f,.04f,.155f));
         foreach(var tyre in wheels)MergeParts(tyre);
         Halo();Details();MergeParts(shell,tailLamp);Coachwork();

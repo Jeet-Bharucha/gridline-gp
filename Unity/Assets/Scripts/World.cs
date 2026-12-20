@@ -67,6 +67,7 @@ public partial class World {
     }
     public World(Circuit t){
         Shader.SetGlobalFloat("_GridStudio",0);
+        Shader.SetGlobalFloat("_GridWet",0);
         track=t;root=new GameObject(t.name);float w=(float)t.width;
         Part(root.transform,t.theme=="desert"?"C9AE80":t.theme=="city"?"697080":"56763B",new Vector3(0,-.55f,0),new Vector3(9000,1,9000));
         Strip("343942",-w,w,.02f,.02f);
@@ -140,6 +141,7 @@ public partial class World {
         shell.localPosition=Vector3.up*(float)(d.kerb*.022*Mathf.Sin((float)d.progress*2.1f));
     }
     public void Remove(){
+        FreeFloor();
         if(reflection!=null){RenderSettings.customReflectionTexture=null;Object.Destroy(reflection);}
         root.SetActive(false);Object.Destroy(root);
         if(sky!=null){RenderSettings.skybox=null;Object.Destroy(sky);}

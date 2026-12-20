@@ -7,7 +7,7 @@ public partial class World {
         var architecture=Group("Inspection bay",bay);
         var slab=Paint("47494B");slab.mainTexture=Pattern("343942");slab.mainTextureScale=Vector2.one*7;
         slab.SetFloat("_Smoothness",.48f);
-        Part(architecture,"47494B",Vector3.down*.135f,new Vector3(36,.27f,36));
+        Deck(bay);
         for(int i=0;i<4;i++){
             var wall=Group("Wall",architecture);wall.localRotation=Quaternion.Euler(0,i*90,0);
             Part(wall,"26292D",new Vector3(0,4,-14),new Vector3(28,10,.24f));
@@ -24,6 +24,20 @@ public partial class World {
                 Part(wall,"FFFAE8",new Vector3(4*j,3.644f,-4.3f),new Vector3(3.27f,.056f,.166f));
                 for(int s=-1;s<=1;s+=2)Part(wall,"22262A",new Vector3(4*j+s*1.32f,5.22f,-4.3f),new Vector3(.012f,3,.012f));
             }
+            // Recessed pit cabinets and luminous inspection columns.
+            for(int side=-1;side<=1;side+=2){
+                for(int j=0;j<3;j++){
+                    float x=side*(3.5f+j*1.45f);
+                    Part(wall,"101216",new Vector3(x,.58f,-10.6f),new Vector3(1.425f,1.16f,.78f));
+                    Part(wall,"676763",new Vector3(x,1.17f,-10.6f),new Vector3(1.44f,.042f,.81f));
+                    for(int row=0;row<5;row++){
+                        Part(wall,"393F46",new Vector3(x,.17f+row*.213f,-10.19f),new Vector3(1.33f,.193f,.035f));
+                        Part(wall,"101216",new Vector3(x,.226f+row*.213f,-10.16f),new Vector3(1.18f,.029f,.034f));
+                    }
+                }
+                Part(wall,"17191D",new Vector3(side*2.5f,1.75f,-10.5f),new Vector3(.2f,3.5f,.22f));
+                Part(wall,"FFFAE8",new Vector3(side*2.5f,1.77f,-10.373f),new Vector3(.056f,3.21f,.033f));
+            }
             var light=Group("Inspection light",wall).gameObject.AddComponent<Light>();
             light.type=LightType.Point;light.range=8;light.intensity=i==1?18:10;
             light.color=i==1?new Color(.75f,.85f,1):new Color(1,.97f,.93f);
@@ -33,12 +47,12 @@ public partial class World {
         Paint("26292D").mainTexture=Pattern("42516B");Paint("26292D").mainTextureScale=Vector2.one*3;
         Pilot();
     }
-    public bool Showroom(Camera lens,bool active,bool driver,float angle,int helmet,int suit,int shot,bool photo,bool close,bool lineup=false){
+    public bool Showroom(Camera lens,bool active,bool driver,float angle,int helmet,int suit,int shot,bool photo,bool close,bool lineup=false,int level=0){
         seated.gameObject.SetActive(!active||!(lineup||driver));
         if(!active){
             if(displaying){
                 Shader.SetGlobalFloat("_GridStudio",0);
-                bay.gameObject.SetActive(false);Place(new Drive(track),0);displaying=false;
+                FreeFloor();bay.gameObject.SetActive(false);Place(new Drive(track),0);displaying=false;
 
             }
             return false;
@@ -48,8 +62,10 @@ public partial class World {
             Hangar();
         }
         Shader.SetGlobalFloat("_GridStudio",1);
+        Shader.SetGlobalFloat("_GridWet",0);
         displaying=true;bay.gameObject.SetActive(true);
         key.intensity=1.05f;
+        shell.localRotation=Quaternion.identity;shell.localPosition=Vector3.zero;
         car.position=bay.position+Vector3.up*.008f;
         car.rotation=Quaternion.Euler(0,driver?-42:angle,0);
         model.gameObject.SetActive(driver||lineup);
@@ -79,6 +95,7 @@ public partial class World {
             float shift=Mathf.Atan((lineup?.27f:.404f)*lens.aspect*Mathf.Tan(fov*.5f*Mathf.Deg2Rad))*Mathf.Rad2Deg;
             lens.transform.Rotate(0,-shift,0);
         }
+        FloorView(lens,level);
         return true;
     }
 }

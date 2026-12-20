@@ -15,7 +15,12 @@ public partial class World {
             float speckle=Mathf.PerlinNoise(u*24,v*24);
             Vector3 n=new Vector3(x*.44f,y*.44f,1).normalized;
             a[i]=new Color(.5f+n.x*.5f,.5f+n.y*.5f,.5f+n.z*.5f,1);
-            b[i]=new Color(.035f,0,0,.55f+speckle*.38f+.11f*x+.09f*Mathf.Sin(6.28f*u*4));
+            // Long patches of standing water beside the two drying tyre paths.
+            float path=Mathf.Abs(Mathf.Abs(u-.5f)-.057f);
+            float dry=1-Mathf.SmoothStep(0,1,Mathf.Clamp01(path*26));
+            float pool=Mathf.PerlinNoise(u*13,Mathf.Cos(v*6.283185f)*1.5f+4);
+            float gloss=Mathf.Clamp01(.51f+.43f*pool+.21f*speckle+.07f*x-.29f*dry);
+            b[i]=new Color(.035f,0,0,gloss);
         }
         normal.SetPixels32(a);normal.Apply(true,true);rough.SetPixels32(b);rough.Apply(true,true);
         textures.Add(normal);textures.Add(rough);
