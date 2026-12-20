@@ -29,6 +29,11 @@ public partial class World {
     }
     public void Dress(Transform vehicle,int slot,Design d){
         var film=Film(slot,d);
+        TogglePrint(vehicle,d.StudioTeam);
+        if(slot==0){
+            studioMark=d.StudioTeam;
+            if(model!=null)TogglePrint(model,studioMark);
+        }
         var block=new MaterialPropertyBlock();
         foreach(var child in vehicle.GetComponentsInChildren<Transform>(true))
             if(child.name.StartsWith("Aero spec "))child.gameObject.SetActive(child.name=="Aero spec "+d.kit);
@@ -46,8 +51,8 @@ public partial class World {
             }else if(m==Paint("493F3F")){
                 block.SetColor("_BaseColor",Shade(d.rims==0?6:d.rims==1?9:d.rims==2?10:d.trim));
                 block.SetFloat("_Smoothness",.67f);block.SetFloat("_Metallic",.57f);
-            }else if(m==Paint("FCDD37"))block.SetColor("_BaseColor",Shade(d.helmet));
-            else if(m==Paint("313F55"))block.SetColor("_BaseColor",Shade(d.suit));
+            }else if(m==Paint("FCDD37"))block.SetColor("_BaseColor",Shade(d.StudioTeam==0&&d.helmet==1?7:d.helmet));
+            else if(m==Paint("313F55"))block.SetColor("_BaseColor",Shade(d.StudioTeam==0&&d.suit==1?6:d.suit));
             else continue;
             r.SetPropertyBlock(block);
         }

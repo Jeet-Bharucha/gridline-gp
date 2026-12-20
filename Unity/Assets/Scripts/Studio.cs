@@ -107,6 +107,7 @@ public partial class World {
             pilot.localPosition=Vector3.zero;pilot.localRotation=Quaternion.Euler(0,180,0);
             pilot.Find("Sleeves").gameObject.SetActive(false);
             if(id!=0){
+                foreach(Transform child in pilot)if(child.name.StartsWith("Team print "))child.gameObject.SetActive(false);
                 pilot.Find("Portrait").gameObject.SetActive(false);
                 pilot.Find("Race helmet").gameObject.SetActive(true);
                 foreach(var r in pilot.GetComponentsInChildren<MeshRenderer>(true))

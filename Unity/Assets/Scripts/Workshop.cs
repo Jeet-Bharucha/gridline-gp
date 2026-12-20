@@ -25,10 +25,10 @@ public partial class GridlineGame {
         if(Pick(1,"SKIN   "+(tone+1))){tone=(tone+1)%6;visor=false;}
         if(Pick(2,haircuts[hair])){hair=(hair+1)%3;visor=false;closePilot=true;}
         if(Pick(3,"HAIR TONE  "+(dye+1))){dye=(dye+1)%6;visor=false;}
-        if(Pick(4,"SUIT   "+shades[profile.suit])){profile.suit=(profile.suit+1)%6;closePilot=false;ApplyCar();}
+        if(Pick(4,"SUIT   "+shades[CurrentDesign.StudioTeam==0&&profile.suit==1?6:profile.suit])){profile.suit=(profile.suit+1)%6;closePilot=false;ApplyCar();}
         if(Pick(5,"TRIM   "+shades[piping])){piping=(piping+1)%12;closePilot=false;}
         if(Pick(6,visor?"HELMET ON":"HELMET OFF"))visor=!visor;
-        if(Pick(7,"LID   "+shades[profile.helmet])){profile.helmet=(profile.helmet+1)%6;visor=true;ApplyCar();}
+        if(Pick(7,"LID   "+shades[CurrentDesign.StudioTeam==0&&profile.helmet==1?7:profile.helmet])){profile.helmet=(profile.helmet+1)%6;visor=true;ApplyCar();}
         if(Pick(8,closePilot?"FULL BODY":"PORTRAIT"))closePilot=!closePilot;
         if(Pick(9,"FACE FRONT"))spinView=0;
     }

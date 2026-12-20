@@ -21,6 +21,16 @@ public struct Design {
     }
     // A longitudinal texture projected over the nose, cowl and flanks.
     static readonly string[] glyphs={"75557","26227","71747","71717","55711","74717","74757","71111","75757","75717"};
+    public int StudioTeam => body==6&&trim==7&&pattern==3?0:body==0&&trim==5&&pattern==1?1:body==2&&trim==6&&pattern==2?2:-1;
+    public static Design TeamLook(int id,Design current){
+        if(id<0||id>2)throw new System.ArgumentOutOfRangeException();
+        current.body=id==0?6:id==1?0:2;
+        current.trim=id==0?7:id==1?5:6;
+        current.pattern=id==0?3:id;
+        current.helmet=current.suit=id==0?1:id==1?0:2;
+        current.carbon=0;current.rims=0;current.finish=id==0?1:0;
+        return current;
+    }
     public int InkAt(int x,int y){
         int u=System.Math.Abs(2*x-255);
         if(y>=362&&y<412&&u<32){
@@ -32,6 +42,13 @@ public struct Design {
             }
             return 2;
         }
+        if(StudioTeam==0){
+            if(y>422||y>410&&u<12)return 1;
+            int slash=(y+u*2)%151;
+            return slash<10||slash>125&&u>110?1:0;
+        }
+        if(StudioTeam==1)return u>6&&u<15||u>123&&u<138?1:0;
+        if(StudioTeam==2)return u>64&&((y+u)%164)<82?1:0;
         int sweep=u+(y-240)*3/5;
         switch(pattern){
             case 1:return u<13||u>=144&&u<178?1:u<20||u>=178&&u<184?2:0;

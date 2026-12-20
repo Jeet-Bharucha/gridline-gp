@@ -130,6 +130,7 @@ public partial class World {
         }
         Part(model,Boot,new Vector3(0,1.223f,.125f),new Vector3(.009f,.357f,.01f)).localRotation=Quaternion.Euler(6,0,0);
         MergeParts(model);
+        Wordmarks(model,true);
         var sleeves=Group("Sleeves",model);
         for(int s=-1;s<=1;s+=2){
             var arm=Tailor(sleeves,Suit,0,new Vector4(-.54f,.043f,.046f,.122f),new Vector4(-.38f,.062f,.065f,.049f),

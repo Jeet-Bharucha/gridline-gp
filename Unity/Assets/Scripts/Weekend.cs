@@ -20,7 +20,7 @@ public partial class GridlineGame {
         if(link!=null)link.Dispose();
         link=null;waiting=false;
     }
-    void OnDestroy(){foreach(var art in maps)if(art!=null)Destroy(art);if(map!=null)Destroy(map);if(coin!=null)Destroy(coin);CloseFeed();Disconnect();}
+    void OnDestroy(){ReleasePosters();foreach(var art in maps)if(art!=null)Destroy(art);if(map!=null)Destroy(map);if(coin!=null)Destroy(coin);CloseFeed();Disconnect();}
     void Back(string message=""){
         seasonRace=false;world.ClearStage();Disconnect();menu=true;ended=false;paused=false;status=message;
         grid=null;world.Field(new Grid(drive,0,1,0),paint);

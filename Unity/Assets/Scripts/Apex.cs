@@ -40,7 +40,7 @@ public partial class World {
         var rod=Part(shell,color,(a+b)*.5f,new Vector3(thickness,(b-a).magnitude*.5f,thickness),PrimitiveType.Cylinder);
         rod.localRotation=Quaternion.FromToRotation(Vector3.up,b-a);
     }
-    Transform tailLamp;
+    Transform tailLamp,seated;
     void BuildCar(){
         car=Group("Apex 01",root.transform);shell=Group("Sprung body",car);
         const string red="D71938",black="121723",gold="FFAF34";
@@ -49,8 +49,6 @@ public partial class World {
         Body("Engine cover",red,0,new Vector4(-1.94f,.54f,.065f,.11f),new Vector4(-1.2f,.65f,.21f,.28f),new Vector4(-.53f,.79f,.26f,.37f),new Vector4(-.22f,.91f,.165f,.32f),new Vector4(-.1f,.96f,.142f,.27f));
         Body("Airbox",black,0,new Vector4(-.13f,1.12f,.13f,.104f),new Vector4(-.07f,1.12f,.119f,.085f));
         Body("Cockpit",black,0,new Vector4(-.13f,.78f,.17f,.11f),new Vector4(.27f,.755f,.31f,.117f),new Vector4(.69f,.74f,.21f,.06f));
-        Part(shell,"FCDD37",new Vector3(0,.96f,.23f),new Vector3(.32f,.34f,.36f),PrimitiveType.Sphere);
-        Part(shell,"182A44",new Vector3(0,.984f,.315f),new Vector3(.327f,.122f,.238f),PrimitiveType.Sphere);
         Link(new Vector3(0,.74f,.78f),new Vector3(0,1,.68f),.044f);
         for(int k=-3;k<=3;k++)Part(shell,black,new Vector3(.147f*k,.17f,-1.94f),new Vector3(.017f,.165f,.54f)).localRotation=Quaternion.Euler(9,0,0);
         tailLamp=Part(shell,"FF2923",new Vector3(0,.36f,-2.24f),new Vector3(.157f,.124f,.065f));
@@ -111,6 +109,10 @@ public partial class World {
         Part(shell,black,new Vector3(0,.48f,-2.155f),new Vector3(.957f,.04f,.155f));
         foreach(var tyre in wheels)MergeParts(tyre);
         Halo();Details();MergeParts(shell,tailLamp);Coachwork();
+        Wordmarks(shell,false);
+        seated=Group("Seated driver",shell);
+        Part(seated,"FCDD37",new Vector3(0,.96f,.23f),new Vector3(.32f,.34f,.36f),PrimitiveType.Sphere);
+        Part(seated,"182A44",new Vector3(0,.984f,.315f),new Vector3(.327f,.122f,.238f),PrimitiveType.Sphere);
     }
     Transform Disc(Transform parent,string color,float x,float diameter,float halfWidth){
         var disc=Part(parent,color,new Vector3(x,0,0),new Vector3(diameter,halfWidth,diameter),PrimitiveType.Cylinder);

@@ -33,7 +33,8 @@ public partial class World {
         Paint("26292D").mainTexture=Pattern("42516B");Paint("26292D").mainTextureScale=Vector2.one*3;
         Pilot();
     }
-    public bool Showroom(Camera lens,bool active,bool driver,float angle,int helmet,int suit,int shot,bool photo,bool close){
+    public bool Showroom(Camera lens,bool active,bool driver,float angle,int helmet,int suit,int shot,bool photo,bool close,bool lineup=false){
+        seated.gameObject.SetActive(!active||!(lineup||driver));
         if(!active){
             if(displaying){
                 Shader.SetGlobalFloat("_GridStudio",0);
@@ -51,12 +52,18 @@ public partial class World {
         key.intensity=1.05f;
         car.position=bay.position+Vector3.up*.008f;
         car.rotation=Quaternion.Euler(0,driver?-42:angle,0);
-        model.gameObject.SetActive(driver);
+        model.gameObject.SetActive(driver||lineup);
         model.localPosition=new Vector3(0,0,3.45f);
         model.localRotation=Quaternion.Euler(0,angle+1.4f*Mathf.Sin(Time.time*.85f),0);
         Vector3 aim=new Vector3(0,.64f,0),eye=new Vector3(4.9f,2.55f,8.55f);
         float fov=photo?29:33;
-        if(driver){
+        if(lineup){
+            car.rotation=Quaternion.Euler(0,-54+4*Mathf.Sin(Time.time*.33f),0);
+            model.localPosition=new Vector3(1.44f,0,1.46f);
+            model.localRotation=Quaternion.Euler(0,-11+1.6f*Mathf.Sin(Time.time*.9f),0);
+            eye=new Vector3(0,1.57f,9.4f);aim=new Vector3(0,.73f,0);
+            fov=Mathf.Max(21,2*Mathf.Atan(3.35f/(lens.aspect*6.6f))*Mathf.Rad2Deg);
+        }else if(driver){
             aim=model.localPosition+Vector3.up*(close?1.55f:.92f);
             eye=aim+new Vector3(0,close?.075f:.22f,close?1.24f:4.05f);
             fov=close?29:32;
@@ -65,10 +72,11 @@ public partial class World {
         else if(shot==3){eye=new Vector3(0,.55f,8.5f);aim=new Vector3(0,.61f,0);fov=photo?13:17;}
         else if(shot==4){eye=new Vector3(9.6f,1.04f,4.25f);fov=photo?19:29;}
         else if(shot==5){aim=new Vector3(.54f,.27f,2.26f);eye=new Vector3(1.31f,.72f,3.18f);fov=32;}
+        if(lineup&&!photo){fov*=1.12f;aim.y=.43f;}
         lens.fieldOfView=fov;
         lens.transform.position=bay.position+eye;lens.transform.LookAt(bay.position+aim);
         if(!photo){
-            float shift=Mathf.Atan(.404f*lens.aspect*Mathf.Tan(fov*.5f*Mathf.Deg2Rad))*Mathf.Rad2Deg;
+            float shift=Mathf.Atan((lineup?.27f:.404f)*lens.aspect*Mathf.Tan(fov*.5f*Mathf.Deg2Rad))*Mathf.Rad2Deg;
             lens.transform.Rotate(0,-shift,0);
         }
         return true;

@@ -1,4 +1,11 @@
-# Gridline GP | Unity 9.0
+# Gridline GP | Unity 9.1
+
+## Teams
+
+Select **Teams** on the main menu. Volt, Corsa and Solar each have a one-driver launch photo generated for Gridline and a separate **Live 3D** preview with your driver and car. Tap **Full** to hide controls and tap again to return. The photos have fixed faces and numbers. Live 3D shows the procedural models used by the game.
+
+**Back** restores your previous look. **Apply Team Kit** saves new paint, wrap, wheel finish, carbon coverage, helmet and suit colours. Your race number, driver identity, car, upgrades and career records stay intact. The team badge follows the matching paint, trim and pattern combination. Changing any of these can remove the badge. Season targets are personal goals with no extra payout. Test with Tools/TeamTest.cs and Design.cs.
+
 
 A C# open-wheel racing prototype for mobile and desktop. Try a time trial on one of ten circuits, tune steering response and brake bias, or race friends on a private network. [First drive and test plan](START-HERE.md).
 
@@ -18,7 +25,7 @@ Open this folder as a project in Unity Hub with Unity 6000.7.1f1 or a later 6.7 
 
 ## V9 checks
 
-The main menu reads GRIDLINE GP / V9. Open Change Circuit and tap a venue to preview the layout. Red marks the timing line. Green, amber and blue show three equal-distance sectors. Use Circuit loads the selected track. Split deltas compare with earlier sectors in the session. Race results show your best and last lap.
+The main menu shows V9.1. Open Change Circuit and tap a venue to preview the layout. Red marks the timing line. Green, amber and blue show three equal-distance sectors. Use Circuit loads the selected track. Split deltas compare with earlier sectors in the session. Race results show your best and last lap.
 
 From factory paint, tap Carbon once, check for SAVED / CARBON FULL and relaunch to check persistence. Paint swatches expose the selected paint channel again. Buying a chassis or an upgrade plays a two-note coin sound and shows credits spent. Cosmetic edits use a lighter chime. Mute suppresses both. Try an unaffordable upgrade to check that no purchase sound plays.
 

@@ -26,7 +26,7 @@ public partial class GridlineGame {
         names[0]=profile.driver.ToUpperInvariant();
         PlayerPrefs.SetInt("gp81.design",CurrentDesign.Code);PlayerPrefs.SetString(SaveKey,JsonUtility.ToJson(profile));PlayerPrefs.SetInt("gp5.paint",paint);PlayerPrefs.Save();
     }
-    void ApplyCar(){FitPilot();world.Dress(world.car,0,CurrentDesign);world.Custom(profile.helmet,profile.suit,profile.chassis);}
+    void ApplyCar(){FitPilot();ShowLook(CurrentDesign);}
     void Garage(){
         if(page==1||page==2||page==5){Workshop();return;}
         float left=(W-924)/2,top=(H-452)/2;
