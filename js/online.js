@@ -29,7 +29,7 @@ window.GPNet = {
   async submitLap(track, sec) {
     if (!profile) return;
     const ms = Math.round(sec * 1000);
-    const { error } = await sb.from('lap_times').upsert({ user_id: user.id, track, ms }, { onConflict: 'user_id,track' });
+    const { error } = await sb.from('lap_times').upsert({ user_id: user.id, track: track+"-v2", ms }, { onConflict: 'user_id,track' });
     if (error) console.warn('lap upload failed', error.message);
   },
   leaveRace() { if (room) room.racing = false; }
@@ -97,7 +97,7 @@ const A = {
       const { data: mem } = await sb.from('profiles').select('id,username').eq('clan_id', c.id).order('username');
       const ids = (mem || []).map(m => m.id);
       const { data: laps } = ids.length ? await sb.from('lap_times').select('user_id,track,ms').in('user_id', ids) : { data: [] };
-      const recs = {}; (laps || []).forEach(l => { if (!recs[l.track] || l.ms < recs[l.track].ms) recs[l.track] = l; });
+      const recs = {}; (laps || []).forEach(l => { if(!l.track.endsWith("-v2"))return; l.track=l.track.slice(0,-3); if (!recs[l.track] || l.ms < recs[l.track].ms) recs[l.track] = l; });
       const nameOf = id => ((mem || []).find(m => m.id === id) || {}).username || '?';
       G.show(panel(esc(c.name) + ' [' + esc(c.tag) + ']', (mem || []).length + ' member' + ((mem || []).length === 1 ? '' : 's') + (c.owner === user.id ? ' · you lead this clan' : ''),
         '<div class="cols"><div><h3>Members</h3><table><tbody>' + (mem || []).map(m => '<tr class="' + (m.id === user.id ? 'me' : '') + '"><td>' + esc(m.username) + (m.id === c.owner ? ' (leader)' : '') + '</td></tr>').join('') + '</tbody></table></div>' +
@@ -137,7 +137,7 @@ const A = {
   async oBoards(track) {
     track = track || G.S.set.ttTrack || TRACKS[0].id;
     G.show(panel('Leaderboards', 'Best time-trial laps. Your laps upload when you set a personal best while logged in.', G.trackCards(track, 'oBoards') + '<div id="oBoard" style="margin-top:14px"><p class="sub">Loading…</p></div>', 'online'), 'online-boards');
-    const { data, error } = await sb.from('lap_times').select('ms,user_id,profiles(username,clans(tag))').eq('track', track).order('ms').limit(25);
+    const { data, error } = await sb.from('lap_times').select('ms,user_id,profiles(username,clans(tag))').eq('track', track+'-v2').order('ms').limit(25);
     const box = document.getElementById('oBoard'); if (!box) return;
     if (error) { box.innerHTML = '<p class="sub">' + esc(error.message) + '</p>'; return; }
     box.innerHTML = '<h3>' + esc(trackName(track)) + '</h3><div class="scroll"><table><thead><tr><th>Pos</th><th>Driver</th><th>Clan</th><th class="n">Lap</th></tr></thead><tbody>' +
@@ -165,7 +165,7 @@ Object.assign(G.ACT, A);
 let lobby = null;
 function watchLobby() {
   if (lobby) { renderRooms(); return; }
-  lobby = sb.channel('gp-lobby', { config: { presence: { key: user.id } } });
+  lobby = sb.channel('gp-v2-lobby', { config: { presence: { key: user.id } } });
   lobby.on('presence', { event: 'sync' }, renderRooms).subscribe(st => { if (st === 'SUBSCRIBED') announce(); });
 }
 function renderRooms() {
@@ -181,11 +181,11 @@ function announce() {
 
 /* ---------- room ---------- */
 let room = null;
-function myCard() { const t = G.S.team; return { id: user.id, name: profile.username, clan: profile.clans ? profile.clans.tag : '', c1: t.c1, c2: t.c2, c3: t.c3, pattern: t.pattern, number: t.number, at: Date.now() }; }
+function myCard() { const t = GPCareer.look(G.S.career,G.S.team); return { id: user.id, name: profile.username, clan: profile.clans ? profile.clans.tag : '', c1: t.c1, c2: t.c2, c3: t.c3, pattern: t.pattern, model:t.model, suit:t.suit, number: t.number, at: Date.now() }; }
 function joinRoom(code) {
   leaveRoom();
   room = { code, players: [], host: false, track: G.S.set.track || 'ita', laps: 3, racing: false, joined: Date.now() };
-  const ch = sb.channel('gp-room-' + code, { config: { broadcast: { self: false }, presence: { key: user.id } } });
+  const ch = sb.channel('gp-v2-room-' + code, { config: { broadcast: { self: false }, presence: { key: user.id } } });
   room.ch = ch;
   ch.on('presence', { event: 'sync' }, () => {
     const st = ch.presenceState();

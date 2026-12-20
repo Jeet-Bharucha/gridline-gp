@@ -149,7 +149,7 @@ function build() {
   [-1, 1].forEach(s => { carbon.push(plate([[3.08, 0.05], [2.35, 0.05], [2.35, 0.33], [2.75, 0.30], [3.08, 0.12]], 0.02).translate(s * 0.98, 0, 0)); carbon.push(at(new THREE.BoxGeometry(0.02, 0.18, 0.30), s * 0.12, 0.17, 2.72)); });
   // rear wing: main plane, DRS flap, endplates, swan-neck pylon, beam wing
   paint2.push(at(wing(0.34, 0.05, 1.04), 0, 0.92, -2.18, -0.10, 0, 0));
-  paint2.push(at(wing(0.24, 0.04, 1.04), 0, 1.02, -2.46, -0.55, 0, 0));
+  // Movable flap is mounted separately below.
   carbon.push(at(wing(0.22, 0.03, 0.9), 0, 0.40, -2.30, -0.15, 0, 0));
   [-1, 1].forEach(s => paint.push(plate([[-2.12, 0.42], [-2.80, 0.42], [-2.80, 1.12], [-2.25, 1.15], [-2.12, 0.85]], 0.025).translate(s * 0.53, 0, 0)));
   carbon.push(plate([[-2.0, 0.42], [-2.15, 0.42], [-2.32, 0.95], [-2.22, 0.95]], 0.03));
@@ -177,7 +177,12 @@ function build() {
   const visor = new THREE.SphereGeometry(0.152, 18, 8, -0.9, 1.8, 1.25, 0.45); visor.scale(1, 1, 1.12); visor.rotateY(0); visor.translate(0, 0.90, 0.30);
   GEO = {
     paint: merge(paint), paint2: merge(paint2), carbon: merge(carbon), dark: merge(dark), accent: merge(accent), yellow: merge(yellow),
-    helmet, visor, light: new THREE.BoxGeometry(0.16, 0.08, 0.03).translate(0, 0.50, -2.38),
+    helmet, visor,
+    flap:wing(.24,.04,1.04), fin:wing(.17,.03,.95),
+    shoulders:new THREE.SphereGeometry(1,16,10).scale(.29,.14,.17).translate(0,.725,.29),
+    glove:new THREE.SphereGeometry(.054,10,8),
+    sleeve:new THREE.CylinderGeometry(.052,.064,.27,10).rotateX(Math.PI/2),
+    wheel:new THREE.BoxGeometry(.32,.13,.044), light: new THREE.BoxGeometry(0.16, 0.08, 0.03).translate(0, 0.50, -2.38),
     num: new THREE.PlaneGeometry(0.32, 0.32)
   };
   // wheels
@@ -275,11 +280,29 @@ function make(L, ghost) {
   const dark = M({ color: 0x0b0c0e, roughness: 0.85, metalness: 0.1, envMapIntensity: 0.2 });
   const accent = M({ color: L.c3, metalness: 0.5, roughness: 0.3, envMapIntensity: 1 });
   const yellow = M({ color: 0xffd400, roughness: 0.4 });
-  const helmetM = M({ color: L.c3, metalness: 0.1, roughness: 0.25, clearcoat: 1, envMapIntensity: 0.4 }, true);
+  const helmetM = M({ color: L.suit || L.c3, metalness: 0.1, roughness: 0.25, clearcoat: 1, envMapIntensity: 0.4 }, true);
   const visorM = M({ color: 0x0a0d14, metalness: 0.9, roughness: 0.05, envMapIntensity: 1.5 });
   const add = (g, m, par) => { const mesh = new THREE.Mesh(g, m); mesh.castShadow = !ghost; mesh.receiveShadow = !ghost; (par || body).add(mesh); return mesh; };
   add(GEO.paint, paint); add(GEO.paint2, paint2); add(GEO.carbon, carbon); add(GEO.dark, dark); add(GEO.accent, accent); add(GEO.yellow, yellow);
-  add(GEO.helmet, helmetM); add(GEO.visor, visorM);
+  const head=new THREE.Group();head.position.set(0,.9,.30);body.add(head);
+  for(const mesh of [add(GEO.helmet, helmetM,head),add(GEO.visor,visorM,head)])mesh.position.copy(head.position).multiplyScalar(-1);
+  const flap=add(GEO.flap,paint2);
+  flap.position.set(0,1.02,-2.46);flap.rotation.x=-.55;
+  if(L.model==='velo')flap.scale.z=.72;
+  if(L.model==='orion'){
+    add(GEO.fin,accent).position.set(0,.82,-2.3);
+    for(const side of [-1,1]){
+      const blade=add(GEO.fin,paint2);blade.scale.x=.55;
+      blade.position.set(.55*side,.265,2.43);blade.rotation.x=-.48;
+    }
+  }
+  add(GEO.shoulders,helmetM);
+  const steering=new THREE.Group();body.add(steering);steering.position.set(0,.765,.62);
+  add(GEO.wheel,carbon,steering);
+  for(const side of [-1,1]){
+    add(GEO.glove,helmetM,steering).position.x=side*.15;
+    const arm=add(GEO.sleeve,helmetM,steering);arm.position.set(side*.17,-.02,-.14);
+  }
   const lightM = new THREE.MeshStandardMaterial({ color: 0x330000, emissive: 0xff1020, emissiveIntensity: 1.2 }); mats.push(lightM);
   add(GEO.light, lightM);
   if (!ghost) { // numbers on the rear wing endplates
@@ -298,7 +321,7 @@ function make(L, ghost) {
     const d = add(GEO.duct, ductM, piv); d.position.x = -s * 0.2;
     wheels.push(w); if (i < 2) fronts.push(piv);
   });
-  car.userData = { wheels, fronts, lightM, body, mats };
+  car.userData = { head, flap, steering, wheels, fronts, lightM, body, mats };
   return car;
 }
 window.GPCar = { make, envMap };

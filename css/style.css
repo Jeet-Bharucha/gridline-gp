@@ -106,3 +106,20 @@ body.touch .h-speed{bottom:220px}
  .h-speed{min-width:140px}.h-speed b{font-size:40px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.workshop .panel{width:100%;background:rgba(12,16,25,.97);padding:20px}
+.shophead,.stock,.workshop nav{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.shophead strong{color:#ffce68;font:700 15px monospace}
+.workshop h2{margin:16px 0}
+.workshop nav{margin-bottom:14px}
+.workshop nav button,.stock button{background:#232b3a;border-radius:5px;padding:10px 8px;font-size:14px;font-weight:700;min-height:42px}
+.workshop nav button{flex:1}
+.workshop nav button[aria-pressed=true],.stock button:not(.sample):enabled{background:#c91d38;color:white}
+.stock{border-top:1px solid #353b47;padding:9px 0}
+.stock .sample{background:transparent;flex:1;text-align:left;border-left:3px solid transparent;border-radius:0}
+.stock .sample[aria-pressed=true]{border-color:#ff3551;background:#191f2a}
+.stock button:disabled{opacity:.65;cursor:default}
+.stock i{display:inline-block;width:22px;height:12px;border-radius:2px;margin-right:8px}
+.stock small,.workshop .panel p{display:block;color:#bec7d6;font-size:14px;line-height:1.35;margin-top:5px}
+#telemetry{font:700 12px monospace;letter-spacing:.04em;color:#ffd581}
+@media(max-width:760px){.workshop .panel{padding:12px}.workshop nav button{padding:8px 3px;font-size:12px}.workshop .stage{display:flex;flex-direction:column;justify-content:end}.workshop .stage h2{margin:4px 0}.stock button{font-size:13px}}
