@@ -18,8 +18,9 @@ public partial class World {
         for(int y=0;y<512;y++)for(int x=0;x<256;x++){
             int ink=d.InkAt(x,y);
             var c=inks[ink];
-            if((d.carbon==1&&ink==1)||(d.carbon>=2&&ink==0)||(d.carbon==3&&ink!=3&&!(y>=362&&y<412&&Mathf.Abs(2*x-255)<32))){
-                c=new Color32(34,36,41,0);
+            if(d.Exposed(ink,x,y)){
+                byte tow=(byte)((((x+y)/3+(x-y+512)/3)&3)<2?35:54);
+                c=new Color32(tow,(byte)(tow+3),(byte)(tow+7),0);
             }
             pixels[y*256+x]=c;
         }
@@ -37,7 +38,9 @@ public partial class World {
             if(m==Paint("D71938")||m==Paint("D61939")||m==Paint("EDECEF")){
                 block.SetColor("_BaseColor",m==Paint("D61939")?Color.white:Shade(m==Paint("EDECEF")?d.trim:d.body));
                 if(m==Paint("D61939"))block.SetTexture("_BaseMap",film);
-                block.SetFloat("_Carbon",m==Paint("D61939")?1:d.carbon==3||d.carbon==1&&m==Paint("EDECEF")||d.carbon==2&&m==Paint("D71938")?2:0);
+                bool exposed=d.carbon==3||d.carbon==1&&m==Paint("EDECEF")||d.carbon==2&&m==Paint("D71938");
+                if(exposed&&m!=Paint("D61939"))block.SetColor("_BaseColor",Shade(6));
+                block.SetFloat("_Carbon",m==Paint("D61939")?1:exposed?2:0);
                 block.SetFloat("_Smoothness",d.finish==0?.84f:d.finish==1?.34f:.73f);
                 block.SetFloat("_Metallic",d.finish==2?.72f:.19f);
             }else if(m==Paint("493F3F")){

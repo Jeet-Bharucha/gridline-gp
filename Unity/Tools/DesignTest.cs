@@ -5,6 +5,12 @@ class DesignTest {
     static void Main(){
         var old=Design.Decode(Design.Legacy-1);
         if(old.carbon!=0||old.Code!=Design.Legacy-1)throw new Exception("8.1 design");
+        var look=new Design{body=1,number=7};
+        foreach(int n in new[]{3,2,1,0}){
+            look.CycleCarbon();look=Design.Decode(look.Code);
+            if(look.carbon!=n||look.Exposed(0,128,250)!=(n==1||n==3)||look.Exposed(0,90,250)!=(n>=2)||look.Exposed(3,128,380))
+                throw new Exception("Factory finish and number");
+        }
         var seen=new HashSet<string>();
         var samples=new Random(81);
         for(int i=0;i<10000;i++){

@@ -42,14 +42,32 @@ public partial class GridlineGame {
         if(clip!=null){s.loop=true;s.volume=0;s.Play();}
         return s;
     }
+    AudioClip coin;
+    AudioSource till;
+    AudioClip MintCoin(){
+        const int hz=44100;
+        var samples=new float[hz/2];
+        for(int i=0;i<samples.Length;i++){
+            for(int j=0;j<2;j++){
+                double t=i/(double)hz-j*.089;
+                if(t<0)continue;
+                double a=2*Math.PI*t*(j==0?1150:1725);
+                double ring=Math.Sin(a)+.41*Math.Sin(a*2.41)+.21*Math.Sin(a*3.16);
+                samples[i]+=(float)(.36*ring*Math.Min(1,t*600)*Math.Exp(-t*(j==0?29:14)));
+            }
+        }
+        var clip=AudioClip.Create("Purchase",samples.Length,1,hz,false);
+        clip.SetData(samples,0);return clip;
+    }
     void AudioStart(){
+        till=Voice(null);coin=MintCoin();
         turbo=Voice(Synth(4));coast=Voice(Synth(2));motor=Voice(Synth(0));tunnelEcho=motor.gameObject.AddComponent<AudioEchoFilter>();tunnelEcho.delay=108;tunnelEcho.decayRatio=.32f;tunnelEcho.wetMix=0;enemy=Voice(motor.clip);intake=Voice(Synth(1));air=Voice(Synth(2));
         tyres=Voice(Synth(3));box=Voice(Synth(4));fx=Voice(null);
         shiftClip=Synth(5);hitClip=Synth(6);beep=Synth(7);
     }
     void AudioMix(){
         bool live=sound&&!menu&&!paused&&!ended&&!waiting;
-        fx.mute=!live;
+        fx.mute=!live;till.mute=!sound;
         tunnelEcho.wetMix=Mathf.MoveTowards(tunnelEcho.wetMix,live&&world.Covered(drive.Index)?.29f:0,Time.deltaTime*2);
         int light=Mathf.CeilToInt(countdown);
         if(live&&light>=0&&light!=lastLight){fx.pitch=light==0?1.5f:1;fx.PlayOneShot(beep,.24f);}

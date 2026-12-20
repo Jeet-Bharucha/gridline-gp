@@ -11,6 +11,14 @@ public struct Design {
         return new Design{body=Take(12),trim=Take(12),pattern=Take(6),finish=Take(3),rims=Take(4),
             number=Take(100),helmet=Take(6),suit=Take(6),kit=Take(3),carbon=Take(4)};
     }
+    public void CycleCarbon(){carbon=(carbon+3)%4;}
+    public bool Exposed(int ink,int x,int y){
+        if(ink==3||y>=362&&y<412&&System.Math.Abs(2*x-255)<32)return false;
+        if(carbon==3)return true;
+        // Keep a visible spine in factory paint even without a stripe decal.
+        bool accent=ink==1||pattern==0&&System.Math.Abs(2*x-255)<12;
+        return carbon==1?accent:carbon==2&&ink==0&&!accent;
+    }
     // A longitudinal texture projected over the nose, cowl and flanks.
     static readonly string[] glyphs={"75557","26227","71747","71717","55711","74717","74757","71111","75757","75717"};
     public int InkAt(int x,int y){

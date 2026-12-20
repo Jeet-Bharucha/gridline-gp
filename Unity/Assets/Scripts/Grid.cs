@@ -18,7 +18,7 @@ public class Grid {
     public void Contact(){
         for(int i=0;i<cars.Length;i++)for(int j=i+1;j<cars.Length;j++){
             var a=cars[i];var b=cars[j];
-            if(times[i]>0||times[j]>0||a.service>0||b.service>0)continue;
+            if(times[i]>0||times[j]>0||a.InLane||b.InLane||a.service>0||b.service>0)continue;
             double gap=Distance(a)-Distance(b);
             gap-=Math.Round(gap/a.road.length)*a.road.length;
             if(Math.Abs(gap)>4.86||Math.Abs(a.offset-b.offset)>1.96)continue;
@@ -64,9 +64,9 @@ public class Grid {
         for(int i=1;i<cars.Length;i++){
             var d=cars[i];
             double gap=Distance(d)-Distance(p);
-            if(gap>5&&gap<40&&Math.Abs(d.offset-p.offset)<1.5&&p.speed>30&&times[i]==0)tow=true;
+            if(!d.InLane&&!p.InLane&&gap>5&&gap<40&&Math.Abs(d.offset-p.offset)<1.5&&p.speed>30&&times[i]==0)tow=true;
             if(duel||times[i]>0)continue;
-            if(d.strategy&&d.laps<laps-1&&d.road.length-d.progress<450&&(d.wear>.53||d.damage>.45||rain>.7&&d.compound!=2)){
+            if(d.strategy&&d.CanBook(laps)&&d.road.length-d.progress<450&&(d.wear>.53||d.damage>.45||rain>.7&&d.compound!=2)){
                 d.pit=true;d.nextTyre=rain>.4?2:1;
             }
             double throttle=.84+.087*pace+.013*i+.018*Math.Sin(elapsed*.43+i);
@@ -77,21 +77,21 @@ public class Grid {
             for(int j=0;j<cars.Length;j++){
                 var ahead=cars[j];
                 double delta=Distance(ahead)-Distance(d);
-                if(delta<=0||delta>25||Math.Abs(ahead.offset-d.offset)>2.25||times[j]>0)continue;
+                if(ahead.InLane||delta<=0||delta>25||Math.Abs(ahead.offset-d.offset)>2.25||times[j]>0)continue;
                 lane=ahead.offset>=0?-2.6:2.6;
                 if(delta<7&&d.speed>ahead.speed)throttle*=.55;
             }
             double wheel=Math.Max(-.35,Math.Min(.35,(lane-d.offset)*.055-d.heading*.79));
             d.Tick(dt,wheel,Math.Min(1,throttle),0);
-            if(d.laps>=laps)times[i]=elapsed;
+            if(d.laps>=laps)times[i]=elapsed-d.clock;
         }
         if(times[0]>0)return;
-        deploy=boost&&gas>0&&charge>0&&p.speed>15&&!p.pit&&p.service<=0;
+        deploy=boost&&gas>0&&charge>0&&p.speed>15&&!p.InLane&&p.service<=0;
         charge=Math.Max(0,Math.Min(1,charge+dt*((p.speed>1?brake*.052:0)-(deploy?.105:0))));
         p.wake=tow; p.Tick(dt,steer,gas,brake);
         if(!duel&&cars.Length>1)Contact();
-        if(!p.pit&&!p.contact&&p.runoff<.1&&gas>0&&p.delivery>0)p.speed=Math.Min(97,p.speed+dt*gas*((tow?1.25:0)+(deploy?3.8:0)));
-        if(p.laps>=laps)times[0]=elapsed;
+        if(!p.InLane&&!p.contact&&p.runoff<.1&&gas>0&&p.delivery>0)p.speed=Math.Min(97,p.speed+dt*gas*((tow?1.25:0)+(deploy?3.8:0)));
+        if(p.laps>=laps)times[0]=elapsed-p.clock;
     }
 }
 }

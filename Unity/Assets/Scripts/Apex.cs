@@ -61,7 +61,14 @@ public partial class World {
             Body("Floor edge",black,s*.815f,new Vector4(-1.18f,.165f,.013f,.028f),new Vector4(-.42f,.179f,.05f,.037f),new Vector4(.77f,.179f,.048f,.021f));
             for(int j=0;j<5;j++)Part(shell,black,new Vector3(.52f*s,.666f-.018f*j,-.07f*j),new Vector3(.18f,.022f,.028f)).localRotation=Quaternion.Euler(0,s*14,0);
             Link(new Vector3(s*.32f,.72f,.5f),new Vector3(s*.66f,.84f,.57f),.025f);
-            Part(shell,red,new Vector3(s*.68f,.847f,.57f),new Vector3(.183f,.092f,.085f));
+            Body("Mirror housing",red,s*.68f,new Vector4(.525f,.847f,.093f,.039f),new Vector4(.573f,.847f,.098f,.046f),new Vector4(.616f,.848f,.063f,.024f));
+            Body("Mirror glass","A7B1BB",s*.68f,new Vector4(.52f,.847f,.081f,.031f),new Vector4(.526f,.847f,.081f,.031f));
+            for(int blade=-5;blade<=5;blade++)
+                Part(shell,"272D34",new Vector3(s*.55f+blade*.032f,.554f,.693f),new Vector3(.005f,.107f,.006f));
+            for(int bolt=0;bolt<4;bolt++)
+                Disc(shell,"858E96",s*.988f,.018f,.002f).localPosition=new Vector3(s*.988f,.157f+.023f*bolt,2.65f-.136f*bolt);
+            Link(new Vector3(s*.115f,.41f,2.11f),new Vector3(s*.215f,.205f,2.35f),.013f);
+            Link(new Vector3(s*.035f,.664f,1.24f),new Vector3(s*.035f,.79f,1.225f),.008f);
             Part(shell,black,new Vector3(s*.83f,.174f,-.08f),new Vector3(.045f,.11f,1.75f));
             Link(new Vector3(s*.12f,.5f,-1.86f),new Vector3(s*.14f,.93f,-2.17f),.078f);
             Part(shell,red,new Vector3(s*.554f,.91f,-2.182f),new Vector3(.04f,.445f,.525f));
@@ -105,8 +112,10 @@ public partial class World {
         foreach(var tyre in wheels)MergeParts(tyre);
         Halo();Details();MergeParts(shell,tailLamp);Coachwork();
     }
-    void Disc(Transform parent,string color,float x,float diameter,float halfWidth){
-        Part(parent,color,new Vector3(x,0,0),new Vector3(diameter,halfWidth,diameter),PrimitiveType.Cylinder).localRotation=Quaternion.Euler(0,0,90);
+    Transform Disc(Transform parent,string color,float x,float diameter,float halfWidth){
+        var disc=Part(parent,color,new Vector3(x,0,0),new Vector3(diameter,halfWidth,diameter),PrimitiveType.Cylinder);
+        disc.localRotation=Quaternion.Euler(0,0,90);
+        return disc;
     }
     void MergeParts(Transform parent,Transform skip=null){
         var byFinish=new Dictionary<Material,List<CombineInstance>>();

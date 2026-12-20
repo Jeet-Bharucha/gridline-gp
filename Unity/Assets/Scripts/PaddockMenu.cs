@@ -58,7 +58,7 @@ public partial class GridlineGame {
                 if(Button(new Rect(x+294*i,y+151,282,52),rubber[i],compound==i))compound=i;
             }
             Label(new Rect(x,y+107,820,37),"STARTING TYRES    /    Soft for pace, hard for endurance, wet for rain",17,Soft);
-            Label(new Rect(x,y+215,850,32),"Request PIT before the last 370 m. Service changes tyres and repairs damage.",17,Soft);
+            Label(new Rect(x,y+215,850,32),"Book before 320 m to the line. Guided stop on the left after the line. No final-lap entry.",17,Soft);
         }
         Label(new Rect(x,top+391,890,43),notice!=""?notice:"Race to earn credits and blueprints. Garage upgrades apply to GP and career.",17,Soft);
     }
@@ -81,7 +81,16 @@ public partial class GridlineGame {
             Fill(new Rect(W/2-153,145,306,56),Ink);
             Label(new Rect(W/2-153,145,306,56),"SERVICE   "+drive.service.ToString("F1")+" s",23,Color.white,TextAnchor.MiddleCenter);
         }else{
+            if(drive.InLane||!drive.CanBook(laps)&&!drive.pit){
+                Fill(new Rect(x,162,210,44),Ink);
+                Label(new Rect(x,162,210,44),drive.InLane?(drive.pit?"PIT IN   /   80 km/h":"PIT EXIT"):drive.laps+1>=laps?"FINAL LAP":"ENTRY CLOSED",16,Soft,TextAnchor.MiddleCenter);
+                return;
+            }
             if(Button(new Rect(x,162,99,44),drive.pit?"CANCEL":"PIT",drive.pit))drive.pit=!drive.pit;
+            if(drive.pit){
+                Fill(new Rect(x,210,210,29),Ink);
+                Label(new Rect(x+8,210,202,29),"ENTRY   "+Math.Max(0,(int)(drive.road.length-drive.progress-Drive.Entry))+" m",16,Mint);
+            }
             if(Button(new Rect(x+104,162,106,44),rubber[drive.nextTyre]))drive.nextTyre=(drive.nextTyre+1)%3;
         }
     }

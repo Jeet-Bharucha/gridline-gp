@@ -81,7 +81,7 @@ public partial class GridlineGame {
             Label(new Rect(u+10,v,212,36),"P"+(i+1)+"   "+who,16,Color.white);
             Label(new Rect(u+206,v,171,36),Career.Cash(i+1)+" CR  + "+Career.Parts(i+1)+" BP",16,Color.white);
         }
-        Label(new Rect(x+25,y+311,779,32),"YOUR PRIZE     "+prize,19,Color.white);
+        Label(new Rect(x+25,y+311,779,32),"BEST   "+TimeText(drive.best)+"     LAST   "+TimeText(drive.lastLap)+"     "+prize,17,Color.white);
         Label(new Rect(x+25,y+341,782,29),teamResult!=""?"CLANS    "+teamResult:"CREDITS    "+profile.credits+"        BLUEPRINTS    "+profile.prints,14,Soft);
         if(Button(new Rect(x+25,y+379,230,46),"REPLAY PODIUM"))PlayStage();
         if(Button(new Rect(x+269,y+379,232,46),"MAIN MENU")){Back();return;}
@@ -89,20 +89,31 @@ public partial class GridlineGame {
             bool season=seasonRace;Back();page=season?3:1;notice="";
         }
     }
+    int preview;
     void CircuitPicker(){
-        float x=(W-940)/2,y=(H-450)/2;
-        Fill(new Rect(x,y,940,450),Ink);
-        Label(new Rect(x+20,y+10,642,47),"SELECT CIRCUIT    /    10 TRACKS",25,Color.white);
-        if(Button(new Rect(x+755,y+10,165,44),"CANCEL")){choosing=false;return;}
+        float x=(W-960)/2,y=(H-450)/2;
+        Fill(new Rect(x,y,960,450),Ink);
+        Label(new Rect(x+18,y+6,550,44),"SELECT CIRCUIT     /     "+tracks.Length+" VENUES",23,Color.white);
+        if(Button(new Rect(x+825,y+9,118,39),"CANCEL")){choosing=false;return;}
         for(int i=0;i<tracks.Length;i++){
-            var tr=tracks[i];float a=x+20+i%2*453,b=y+64+i/2*63;
-            var box=new Rect(a,b,446,57);
-            Fill(box,i==selected?Accent:Slate);
-            Label(new Rect(a+12,b,299,57),(i+1).ToString("00")+"   "+tr.name,18,Color.white);
-            Label(new Rect(a+300,b,139,57),(tr.length/1000).ToString("F2")+" km  "+tr.time.ToUpperInvariant(),13,Color.white);
-            if(GUI.Button(box,GUIContent.none,GUIStyle.none)){choosing=false;if(i!=selected)Load(i);return;}
+            var tr=tracks[i];float a=x+16+i%2*286,b=y+59+i/2*76;
+            var box=new Rect(a,b,279,70);
+            if(maps[i]==null)maps[i]=MapArt(tr,out _,true);
+            Fill(box,i==preview?new Color(.17f,.235f,.32f):Slate);
+            if(i==preview)Fill(new Rect(a,b,4,70),Mint);
+            GUI.DrawTexture(new Rect(a+7,b+3,64,64),maps[i]);
+            Label(new Rect(a+76,b+5,201,32),tr.name,16,Color.white);
+            Label(new Rect(a+76,b+34,200,29),(tr.length/1000).ToString("F3")+" km   /   "+tr.time.ToUpperInvariant(),14,Soft);
+            if(GUI.Button(box,GUIContent.none,GUIStyle.none))preview=i;
         }
-        Label(new Rect(x+20,y+386,900,54),"RACE PRIZES      1st  1,500 CR + 5 BP      /      2nd  1,000 CR + 3 BP      /      3rd  650 CR + 2 BP",17,Soft);
+        var t=tracks[preview];
+        float px=x+596;
+        Label(new Rect(px,y+55,348,35),t.name,21,Color.white,TextAnchor.MiddleCenter);
+        GUI.DrawTexture(new Rect(px+53,y+91,242,242),maps[preview]);
+        Label(new Rect(px,y+329,348,24),"S1   /   S2   /   S3       RED   •   START",14,Soft,TextAnchor.MiddleCenter);
+        for(int j=0;j<3;j++)Fill(new Rect(px+45+j*33,y+351,25,3),j==0?Mint:j==1?new Color(1,.75f,.21f):new Color(.47f,.64f,1));
+        Label(new Rect(px,y+355,348,29),mode==0?"TIME TRIAL":laps+" LAPS    /    "+(t.length*laps/1000).ToString("F3")+" km",16,Soft,TextAnchor.MiddleCenter);
+        if(Button(new Rect(px,y+387,348,45),"USE CIRCUIT",true)){choosing=false;if(preview!=selected)Load(preview);}
     }
 }
 }

@@ -62,9 +62,9 @@ Shader "Gridline/Coachwork" {
                 SAMPLE_TEXTURE2D(_FibreMap,sampler_FibreMap,q.xy).rgb*weights.z;
     float3 ray=TransformWorldToObjectDir(r);
     half sheen=(weave.g-.5)*(ray.x*ray.x-ray.z*ray.z);
-    half3 fibre=half3(.032,.036,.044)*max(.14,1.62*weave.r+sheen);
+    half3 fibre=half3(.042,.047,.057)*max(.12,1.78*weave.r+sheen*1.25);
     albedo=lerp(albedo,fibre,mask);
-    half gloss=saturate(_Smoothness+mask*(weave.b-.5)*.115);
+    half gloss=saturate(_Smoothness+mask*(weave.b-.5)*.21);
     half metal=lerp(_Metallic,.12,mask);
     half nv=saturate(dot(n,v));
     half rim=pow(1-nv,4);

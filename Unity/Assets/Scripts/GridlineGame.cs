@@ -38,7 +38,10 @@ public partial class GridlineGame : MonoBehaviour {
     Texture2D map;
     Vector2[] route;
     void BakeMap(Circuit t){
-        if(map!=null)Destroy(map);
+        map=MapArt(t,out route,false);
+    }
+    readonly Texture2D[] maps=new Texture2D[10];
+    Texture2D MapArt(Circuit t,out Vector2[] route,bool sectors){
         const int n=320;
         route=new Vector2[t.Count];
         var lo=Vector2.positiveInfinity;var hi=Vector2.negativeInfinity;
@@ -52,10 +55,16 @@ public partial class GridlineGame : MonoBehaviour {
             route[i]=(route[i]-(hi+lo)*.5f)*ratio+Vector2.one*(n/2);
             int k=Mathf.RoundToInt(route[i].x)+n*Mathf.RoundToInt(route[i].y);
             for(int x=-4;x<=4;x++)for(int y=-4;y<=4;y++)
-                if(x*x+y*y<=16)pixels[k+x+y*n]=new Color32(223,231,243,255);
+                if(x*x+y*y<=16)pixels[k+x+y*n]=!sectors?new Color32(223,231,243,255):
+                    i*3<t.Count?new Color32(66,235,195,255):i*3<2*t.Count?new Color32(255,190,53,255):new Color32(120,164,255,255);
         }
-        map=new Texture2D(n,n,TextureFormat.RGBA32,true);
-        map.SetPixels32(pixels);map.Apply(true,true);
+        if(sectors){
+            int k=Mathf.RoundToInt(route[0].x)+n*Mathf.RoundToInt(route[0].y);
+            for(int x=-10;x<=10;x++)for(int y=-10;y<=10;y++)
+                pixels[k+x+y*n]=Mathf.Max(Mathf.Abs(x),Mathf.Abs(y))>7?Color.white:Accent;
+        }
+        var map=new Texture2D(n,n,TextureFormat.RGBA32,true);
+        map.SetPixels32(pixels);map.Apply(true,true);return map;
     }
     void DrawMap(float x,float y,float size){
         Fill(new Rect(x,y,size,size),new Color(.02f,.035f,.065f,.78f));
@@ -107,7 +116,7 @@ public partial class GridlineGame : MonoBehaviour {
         }
         if(paused)return;
         if(Input.GetKeyDown(KeyCode.C))view=(view+1)%4;
-        if(mode==1&&drive.service<=0&&Input.GetKeyDown(KeyCode.B))drive.pit=!drive.pit;
+        if(mode==1&&(drive.pit&&!drive.InLane||drive.CanBook(laps))&&Input.GetKeyDown(KeyCode.B))drive.pit=!drive.pit;
         if(!Connected&&Input.GetKeyDown(KeyCode.R)){Begin(false);return;}
         float dt=Mathf.Min(Time.deltaTime,.066f);
         if(!Connected)countdown-=dt;showLap-=dt;
@@ -196,7 +205,11 @@ public partial class GridlineGame : MonoBehaviour {
         Fill(r,main?Accent:Slate);Label(r,text,r.width==114?16:19,Color.white,TextAnchor.MiddleCenter);
         return GUI.Button(r,GUIContent.none,GUIStyle.none);
     }
-    string TimeText(double s){return s<=0?"--:--.---":((int)s/60).ToString("00")+":"+(s%60).ToString("00.000",System.Globalization.CultureInfo.InvariantCulture);}
+    string TimeText(double s){
+        if(s<=0)return "--:--.---";
+        long ms=(long)Math.Round(s*1000);
+        return (ms/60000).ToString("00")+":"+(ms/1000%60).ToString("00")+"."+(ms%1000).ToString("000");
+    }
     void OnGUI(){
         if(world==null)return;
         Layout();if(scale<=0)return;
@@ -216,11 +229,11 @@ public partial class GridlineGame : MonoBehaviour {
             float top=(H-442)/2;
             Fill(new Rect(14,top,410,442),Ink);
             Fill(new Rect(14,top,6,442),Accent);
-            Label(new Rect(40,top+13,365,64),"GRIDLINE GP",44,Color.white);
+            Label(new Rect(40,top+13,365,64),"GRIDLINE GP    /    V9",32,Color.white);
             Label(new Rect(42,top+75,345,30),modes[mode]+"    /    "+(selected+1).ToString("00")+"    OF    10",16,Soft);
             Label(new Rect(40,top+110,378,44),tracks[selected].name,25,Color.white);
             Label(new Rect(42,top+145,360,26),(tracks[selected].length/1000).ToString("F3")+" km     "+tracks[selected].time.ToUpperInvariant(),18,Soft);
-            if(Button(new Rect(40,top+193,354,46),"CHANGE CIRCUIT"))choosing=true;
+            if(Button(new Rect(40,top+193,354,46),"CHANGE CIRCUIT")){preview=selected;choosing=true;}
             if(Button(new Rect(40,top+249,114,46),assist?"STEER ON":"STEER OFF",assist)){assist=!assist;ResetRun();}
             if(Button(new Rect(160,top+249,114,46),braking?"BRAKE ON":"BRAKE OFF",braking)){braking=!braking;ResetRun();}
             if(Button(new Rect(280,top+249,114,46),traction?"TC ON":"TC OFF",traction)){traction=!traction;ResetRun();}
@@ -247,9 +260,18 @@ public partial class GridlineGame : MonoBehaviour {
                     Fill(new Rect(W/2-137,76,274,55),Ink);
                     for(int lamp=0;lamp<5;lamp++)Fill(new Rect(W/2-122+lamp*51,86,39,35),4-countdown>=lamp*.8f?Accent:Slate);
                 }else if(countdown>-.6f||showLap>0){
-                    string msg=showLap>0?"LAP   "+TimeText(drive.lastLap):"GO";
+                    string msg=showLap>0?(drive.lastLap==drive.best?"BEST   ":"LAP   ")+TimeText(drive.lastLap):"GO";
                     Fill(new Rect(W/2-138,76,276,66),Ink);
-                    Label(new Rect(W/2-138,76,276,66),msg,30,Color.white,TextAnchor.MiddleCenter);
+                    Label(new Rect(W/2-138,76,276,66),msg,24,Color.white,TextAnchor.MiddleCenter);
+                }
+                if(countdown<-.6f){
+                    int n=drive.sectors;
+                    for(int j=0;j<3;j++)Fill(new Rect(23+j*101,84,96,4),j<n?Mint:j==n?Color.white:Slate);
+                    if(drive.splitAge<4&&n>0&&showLap<=0){
+                        Fill(new Rect(W/2-135,78,270,46),Ink);
+                        Label(new Rect(W/2-135,78,270,46),"S"+n+"   "+drive.splits[n-1].ToString("F3")+"    "+drive.splitDelta.ToString("+0.000;-0.000;BEST"),19,drive.splitDelta<=0?Mint:Color.white,TextAnchor.MiddleCenter);
+                    }
+                    if(showLap>0&&drive.laps>1)Label(new Rect(W/2-138,119,276,22),drive.lapDelta.ToString("+0.000;-0.000;EQUAL")+"   vs prior best",13,drive.lapDelta<=0?Mint:Soft,TextAnchor.MiddleCenter);
                 }
                 Instruments(); if(TouchUI)for(int i=steeringMode==0?0:2;i<4;i++){
                     Rect p=Pad(i);Fill(p,Held(i)?Accent:new Color(.025f,.048f,.084f,.72f));Fill(new Rect(p.x,p.yMax-5,p.width*(Held(i)&&i>=2?Pedal(i):1),5),i==3?Mint:i==2?Accent:Soft);

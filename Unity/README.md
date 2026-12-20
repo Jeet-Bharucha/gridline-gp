@@ -1,4 +1,4 @@
-# Gridline GP | Unity 8.2
+# Gridline GP | Unity 9.0
 
 A C# open-wheel racing prototype for mobile and desktop. Try a time trial on one of ten circuits, tune steering response and brake bias, or race friends on a private network. [First drive and test plan](START-HERE.md).
 
@@ -16,9 +16,17 @@ In Unity Hub add the Unity subfolder of GridlineGP. Keep your previous project a
 
 Open this folder as a project in Unity Hub with Unity 6000.7.1f1 or a later 6.7 LTS patch. Allow Unity Package Manager to finish on the first launch. The editor setup creates Gridline.unity and the Universal Render Pipeline assets. If necessary select **Gridline â†’ Prepare time trial** and open Assets/Gridline.unity. Press Play.
 
-## Inspection bay in 8.2
+## V9 checks
 
-Garage > Livery > Carbon cycles through exposed parts, trim, body and full composite. A two-over-two weave changes sheen with viewing angle. Try the front view and Detail view with FX Sport or Ultra. Photo hides the controls. Tap anywhere to return. Rotation is available before hiding the controls.
+The main menu reads GRIDLINE GP / V9. Open Change Circuit and tap a venue to preview the layout. Red marks the timing line. Green, amber and blue show three equal-distance sectors. Use Circuit loads the selected track. Split deltas compare with earlier sectors in the session. Race results show your best and last lap.
+
+From factory paint, tap Carbon once, check for SAVED / CARBON FULL and relaunch to check persistence. Paint swatches expose the selected paint channel again. Buying a chassis or an upgrade plays a two-note coin sound and shows credits spent. Cosmetic edits use a lighter chime. Mute suppresses both. Try an unaffordable upgrade to check that no purchase sound plays.
+
+Tools/V9Test.cs exercises the guided lane and lap clock on all ten layouts with Drive.cs. The checks do not cover visuals, device storage or audio output.
+
+## Inspection bay
+
+Garage > Livery > Carbon cycles through full composite, body, trim and exposed parts. A two-over-two weave changes sheen with viewing angle. Try the front view and Detail view with FX Sport or Ultra. Photo hides the controls. Tap anywhere to return. Rotation is available before hiding the controls.
 
 Garage > Driver changes face, complexion, hair, helmet, race suit and piping. Select Portrait to inspect the face. The player wears a helmet during racing. The podium uses your local driver selection. Choose Done to save. Clan rooms synchronize the car finish, helmet and suit colors. Face and hair are local. Update every device and the optional relay together. The models and surface maps are procedural.
 
@@ -28,7 +36,7 @@ Choose **Garage > Livery**. Select Body or Trim and tap a swatch. Cycle Wrap, su
 
 Clan Race now sends your look, driver colors and chassis appearance to other players. Update all players together. Rebuild the optional relay if used. The older Friend Duel mode shows a stand-in opponent. Numbers can be shared by multiple drivers.
 
-## Race day in V8
+## Race day in V9
 
 Choose Change Circuit on the main menu and click any of the ten tracks. Career follows its own calendar. Grand Prix and Career end with the trophy lift, crowd and fanfare. In network races leave the game open until each driver finishes or disconnects. A duel needs two finish times. Clan races exclude DNFs. Time Trial is endless solo practice with personal bests.
 
@@ -48,7 +56,7 @@ Desktop shows the keyboard guide when you launch. Press Enter or Save and Return
 
 ## Clan Race with 2 to 12 people
 
-Everyone including the optional relay must use 8.2. Choose your circuit and lap count in Grand Prix before selecting Clan Race. On the same trusted Wi-Fi, one player selects Host Room and shares the displayed IPv4 address and invite. Other drivers enter those values and select Join Room. Allow local network access when prompted. If the displayed host IP belongs to another adapter, use the Wi-Fi IPv4 address. Keep the host game open through results.
+Everyone including the optional relay should use V9. Choose your circuit and lap count in Grand Prix before selecting Clan Race. On the same trusted Wi-Fi, one player selects Host Room and shares the displayed IPv4 address and invite. Other drivers enter those values and select Join Room. Allow local network access when prompted. If the displayed host IP belongs to another adapter, use the Wi-Fi IPv4 address. Keep the host game open through results.
 
 Pick a driver name and one to four letters or digits as a clan tag. Matching tags form a team. The first connected driver starts the race. The room locks at launch. Race cars are non-contact. Finishers earn 12 points for first, 11 for second and so on. Clan totals sum the drivers' points. Disconnected drivers score zero. Stay through results to save completed clan races and points locally. Tags are self-selected and are not verified accounts. The room does not provide chat, invitations through an external service or public matchmaking.
 
@@ -64,9 +72,9 @@ FX Sport adds colour grading, glow, vignetting and speed-sensitive camera blur. 
 
 ## Garage
 
-Use Garage to view the car and standing driver. Hold either Rotate button to turn the preview. Select Skin to cycle four patterns and click the six swatches to change paint. Choose Driver to preview helmet and suit colours on the full driver. Select Done to save. Use Garage to spend earned credits and blueprint parts on three chassis variants and engine or aero levels. Selecting a priced button spends the displayed amount. Driver lets you change the name, helmet, suit and paint. Choose Done to save. Career runs a ten-round three-lap championship with Sport opponents. Completing races awards credits and blueprints. Points for unfinished rivals follow their running order at the player finish. Progress saves on this device only.
+Use Garage to view the car and standing driver. Hold either Rotate button to turn the preview. Select Skin to open Livery for six patterns and twelve paint swatches. Choose Driver to preview helmet and suit colours on the full driver. Select Done to save. Use Garage to spend earned credits and blueprint parts on three chassis variants and engine or aero levels. Selecting a priced button spends the displayed amount. Driver lets you change the name, helmet, suit and paint. Choose Done to save. Career runs a ten-round three-lap championship with Sport opponents. Completing races awards credits and blueprints. Points for unfinished rivals follow their running order at the player finish. Progress saves on this device only.
 
-Strategy sets Grand Prix weather and starting compound. Career uses changing weather. Choose the tyre beside PIT for the next stop. Press PIT or B before the final 370 metres, keep accelerating and the car will slow down and steer toward a painted service box on the left of the straight. The stop takes three seconds plus damage repairs. There is no separate pit road. Your other assists are optional. Time trials and friend races use standard performance, clear weather and no contact damage.
+Strategy sets Grand Prix weather and starting compound. Career uses changing weather. Choose the tyre beside PIT for the next stop. Book with PIT or B before reaching the last 320 metres of a non-final lap. Guided control slows the car to 80 km/h, crosses the timing line and stops on the left apron about 84 metres into the new lap. Service takes three seconds plus repairs. Control returns after the merge. This lane follows the track edge and uses the same placement rule at every venue. Your other assists are optional. Time trials and friend races use standard performance, clear weather and no contact damage.
 
 The fourth camera faces the car from the front. Press C or CAM three times from the initial view. Try Grand Prix with FX Sport. Press C again to return to chase view. These are original procedural models with synthetic sound and simplified driving physics.
 
@@ -92,7 +100,7 @@ On Mac choose **Gridline > Build Mac** for a standalone app. Select **Gridline â
 
 ## Scope and data
 
-Gridline GP v8 includes solo laps, six-car races and two-player local network racing. It does not connect to Supabase or modify the browser game. This build includes synthesized audio and a live circuit map. Car contact and damage are simplified. The garage and progress use local PlayerPrefs. There are no real-money purchases, cloud accounts or public matchmaking. Circuit outlines are based on Tomislav Bacinger's MIT-licensed dataset, with the notice in Assets/Resources/CircuitLicense.txt. Heights and scenery are approximate. The car is an original procedural design.
+Gridline GP V9 includes solo laps, six-car races and two-player local network racing. It does not connect to Supabase or modify the browser game. This build includes synthesized audio and a live circuit map. Car contact and damage are simplified. The garage and progress use local PlayerPrefs. There are no real-money purchases, cloud accounts or public matchmaking. Circuit outlines are based on Tomislav Bacinger's MIT-licensed dataset, with the notice in Assets/Resources/CircuitLicense.txt. Heights and scenery are approximate. The car is an original procedural design.
 
 Run node Tools/tracks.cjs from this directory to regenerate the circuit resource from the circuit source. Tools/Smoke.cs tests the standalone driving model with Assets/Scripts/Drive.cs. No Unity engine libraries are needed for that test.
 

@@ -17,7 +17,19 @@ public partial class World {
             var row=rows[j];float a=i*(2*Mathf.PI/n);
             int p=j*n+i,b=j*n+(i+1)%n;
             v[p]=new Vector3(side+Mathf.Sin(a)*row.y,row.x,row.w+Mathf.Cos(a)*row.z);
-            uv[p]=new Vector2(i/(float)n,row.x);
+            if(mat==Skin&&row.x>1.53f&&row.z>.035f){
+                // Blend cheekbones, temples and chin into the face contour.
+                float x=Mathf.Abs(v[p].x),y=row.x;
+                float mound(float cx,float cy,float w,float h){
+                    float dx=(x-cx)/w,dy=(y-cy)/h;
+                    return Mathf.Exp(-dx*dx-dy*dy);
+                }
+                v[p].z+=Mathf.Max(0,Mathf.Cos(a))*(
+                    (.008f+.001f*faceShape)*mound(.049f,1.623f,.027f,.026f)
+                    -.004f*mound(.031f,1.65f,.018f,.013f)
+                    +.005f*mound(.009f,1.55f,.026f,.019f));
+            }
+            uv[p]=new Vector2(.5f-.5f*Mathf.Cos(a),row.x);
             if(j==0)continue;
             tri[k++]=p-n;tri[k++]=b-n;tri[k++]=p;
             tri[k++]=p;tri[k++]=b-n;tri[k++]=b;
@@ -37,7 +49,9 @@ public partial class World {
     void Oval(Transform g,string mat,float x,float y,float z,float w,float h,float depth,float roll=0){
         Part(g,mat,new Vector3(x,y,z),new Vector3(w,h,depth),PrimitiveType.Sphere).localRotation=Quaternion.Euler(0,0,roll);
     }
+    int faceShape;
     void Head(Transform g,int shape){
+        faceShape=shape;
         float jaw=.058f+shape*.005f;
         Tailor(g,Skin,0,new Vector4(1.531f,.024f,.037f,.046f),new Vector4(1.546f,jaw*.76f,.066f,.028f),
             new Vector4(1.576f,jaw,.082f,.012f),new Vector4(1.606f,.071f,.093f,.001f),
@@ -49,7 +63,7 @@ public partial class World {
         for(int s=-1;s<=1;s+=2){
             Oval(g,Skin,.078f*s,1.623f,.001f,.022f,.057f,.031f,-s*8);
             Oval(g,"573629",.009f*s,1.611f,.111f,.005f,.003f,.005f);
-            float x=.031f*s;
+            float x=(.03f+.001f*shape)*s;
             Oval(g,"48322B",x,1.654f,.082f,.036f,.014f,.011f,4*s);
             Oval(g,"CFC4B5",x,1.653f,.083f,.031f,.010f,.011f,4*s);
             Oval(g,"352B24",x,1.653f,.088f,.011f,.011f,.004f);
@@ -63,7 +77,33 @@ public partial class World {
         Oval(g,"552D2B",0,1.58f,.097f,.043f,.002f,.002f);
         MergeParts(g);
     }
+    // Neutral textile and skin detail, tinted by the driver's palette.
+    void TailoringMaps(){
+        foreach(string id in new[]{Suit,Skin,Hair,Boot}){
+            var tex=new Texture2D(256,256,TextureFormat.RGBA32,true){anisoLevel=4};
+            var px=new Color32[256*256];
+            var rng=new System.Random(900);
+            for(int y=0;y<256;y++)for(int x=0;x<256;x++){
+                float u=x/256f,v=y/256f;
+                float grain=(float)rng.NextDouble();
+                float a;
+                if(id==Suit){
+                    float seam=Mathf.Abs(Mathf.Sin(25.13274f*u));
+                    a=.9f+.065f*grain-(((x+y)&3)==0?.09f:0);
+                    if(seam<.07f)a*=.65f;
+                    if(seam>.07f&&seam<.105f&&(y%4)<2)a=1;
+                    a-=.08f*Mathf.Sin(138.23f*v+3*Mathf.Sin(18.85f*u));
+                }else if(id==Hair)a=.65f+.22f*Mathf.PerlinNoise(150*u,5*v)+.12f*grain;
+                else if(id==Boot)a=.68f+.27f*grain;
+                else a=.935f+.045f*grain+.02f*Mathf.Sin(u*31.416f+v*12.566f);
+                px[y*256+x]=new Color(a,a,a,1);
+            }
+            tex.SetPixels32(px);tex.Apply(true,true);textures.Add(tex);
+            var m=Paint(id);m.mainTexture=tex;m.SetFloat("_Smoothness",id==Skin?.33f:id==Boot?.39f:.18f);
+        }
+    }
     void Pilot(){
+        TailoringMaps();
         model=Group("Race suit",bay);
         Tailor(model,Suit,0,new Vector4(.79f,.14f,.103f,0),new Vector4(.87f,.178f,.126f,0),
             new Vector4(.995f,.154f,.104f,0),new Vector4(1.06f,.148f,.102f,0),new Vector4(1.21f,.182f,.12f,.005f),
@@ -120,6 +160,14 @@ public partial class World {
         Oval(maskHead,"FCDD37",0,1.655f,.012f,.273f,.306f,.323f);
         Oval(maskHead,"182A44",0,1.665f,.094f,.269f,.113f,.186f);
         Oval(maskHead,Panel,0,1.713f,.086f,.271f,.026f,.176f);
+        Tailor(maskHead,"FCDD37",0,new Vector4(1.514f,.104f,.122f,.034f),
+            new Vector4(1.54f,.12f,.146f,.041f),new Vector4(1.591f,.131f,.147f,.043f),
+            new Vector4(1.612f,.128f,.133f,.041f));
+        for(int side=-1;side<=1;side+=2){
+            Disc(maskHead,Boot,side*.134f,.038f,.004f).localPosition=new Vector3(side*.134f,1.66f,.066f);
+            Disc(maskHead,"A7B1BB",side*.14f,.019f,.002f).localPosition=new Vector3(side*.14f,1.66f,.066f);
+            for(int j=0;j<3;j++)Oval(maskHead,Boot,side*(.018f+j*.013f),1.571f,.19f-.002f*j,.007f,.023f,.009f,-12*side);
+        }
         MergeParts(maskHead);
         Identity(faceId,skinId,hairId,dyeId,trimId,helmetOn);
     }

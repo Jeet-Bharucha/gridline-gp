@@ -23,17 +23,28 @@ public partial class World {
         material.SetTexture("_MetallicGlossMap",rough);material.EnableKeyword("_METALLICSPECGLOSSMAP");
     }
     void PitMarkings(){
-        int i=track.Wrap(-Mathf.RoundToInt(52/(float)track.step));
+        int i=track.BoxIndex;
+        var lane=Group("Pit lane",root.transform);
+        for(int j=-Mathf.RoundToInt(70/(float)track.step);j<=i+Mathf.RoundToInt(50/(float)track.step);j++){
+            var segment=Group("Apron",lane);
+            segment.position=Point(j)-Right(j)*((float)track.width+1.54f)+Vector3.up*.056f;
+            segment.rotation=Quaternion.LookRotation(Point(j+1)-Point(j-1));
+            float len=(Point(j+1)-Point(j-1)).magnitude*.51f;
+            Part(segment,"474F58",Vector3.zero,new Vector3(3.04f,.006f,len));
+            Part(segment,"F6F3E7",new Vector3(1.45f,.008f,0),new Vector3(.12f,.005f,len));
+            if(j==0)Part(segment,"FFFFFF",new Vector3(0,.009f,0),new Vector3(2.9f,.005f,.32f));
+        }
+        MergeParts(lane);
         var box=Group("Service bay",root.transform);
-        box.position=Point(i)-Right(i)*((float)track.width-1.38f)+Vector3.up*.062f;
+        box.position=Point(i)-Right(i)*((float)track.width+1.54f)+Vector3.up*.062f;
         box.rotation=Quaternion.LookRotation(Point(i+1)-Point(i-1));
         for(int side=-1;side<=1;side+=2){
             Part(box,"FFD449",new Vector3(side*1.28f,0,0),new Vector3(.116f,.018f,7));
             Part(box,"FFD449",new Vector3(0,0,side*3.5f),new Vector3(2.66f,.018f,.132f));
         }
-        Part(box,"171D28",new Vector3(-4.96f,1.9f,0),new Vector3(.12f,3.8f,.18f));
-        Part(box,"FFD449",new Vector3(-4.12f,3.64f,0),new Vector3(1.8f,.8f,.118f));
-        for(int k=-1;k<=1;k++)Part(box,"171D28",new Vector3(-4.12f+k*.47f,3.64f,-.074f),new Vector3(.2f,.76f,.035f)).localRotation=Quaternion.Euler(0,0,-23);
+        Part(box,"171D28",new Vector3(-1.85f,1.9f,0),new Vector3(.12f,3.8f,.18f));
+        Part(box,"FFD449",new Vector3(-1.01f,3.64f,0),new Vector3(1.8f,.8f,.118f));
+        for(int k=-1;k<=1;k++)Part(box,"171D28",new Vector3(-1.01f+k*.47f,3.64f,-.074f),new Vector3(.2f,.76f,.035f)).localRotation=Quaternion.Euler(0,0,-23);
         MergeParts(box);
     }
 }

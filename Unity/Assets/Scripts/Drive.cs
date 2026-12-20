@@ -6,6 +6,8 @@ public class Circuit {
     public string id,name,time,theme;
     public double length,width,step;
     public double[] x,z,y,bend;
+    public int BoxIndex => (int)Math.Round(84/step);
+    public double Box => BoxIndex*step;
     public int Count { get { return x.Length; } }
     public int Wrap(int i){return (i%Count+Count)%Count;}
     static double D(string s){return double.Parse(s,CultureInfo.InvariantCulture);}
@@ -43,6 +45,54 @@ public partial class Drive {
     public double cornerPace=1,wet,wear,damage,power=1,downforce=1,service;
     public int compound,nextTyre;
     public bool strategy,pit;
+    public bool InLane {get;private set;}
+    double entryOffset,entryAt;
+    public const double Entry=320;
+    public bool CanBook(int total) => !InLane && laps+1<total && road.length-progress>=Entry;
+    public readonly double[] splits=new double[3], fastest=new double[3];
+    public int sectors;
+    public double splitDelta,splitAge=99,lapDelta;
+    void Timing(double dt,double ds){
+        splitAge+=dt;
+        double end=progress+ds;
+        while(sectors<3){
+            double line=road.length*(sectors+1)/3;
+            if(end<line)break;
+            double at=clock+dt*Limit((line-progress)/Math.Max(ds,1e-10),0,1);
+            double part=at-(sectors>0?splits[0]:0)-(sectors>1?splits[1]:0);
+            splitDelta=fastest[sectors]==0?0:part-fastest[sectors];
+            if(fastest[sectors]==0||splitDelta<0)fastest[sectors]=part;
+            splits[sectors++]=part;splitAge=0;
+            if(sectors==3){
+                lapDelta=best==0?0:at-best;
+                lastLap=at;if(best==0||at<best)best=at;
+                laps++;sectors=0;clock+=dt-at;progress=end-road.length;return;
+            }
+        }
+        clock+=dt;progress=end;
+    }
+    // Requested stops use a guided, speed-limited path across the timing line.
+    void LaneTick(double dt){
+        double s=progress>road.length/2?progress-road.length:progress;
+        double left=pit?road.Box-s:-1;
+        double cap=left>0?Math.Min(22.22,Math.Sqrt(2*9*left)):22.22;
+        double before=speed;
+        speed+=Limit(cap-speed,-19*dt,8*dt);
+        acceleration=(speed-before)/dt;
+        double ds=(before+speed)*.5*dt;
+        bool stop=left>0&&ds>=left-1e-6;
+        if(stop)ds=left;
+        Timing(dt,ds);
+        s+=ds;
+        double lane=-road.width-1.54;
+        double t=Limit((s-entryAt)/Math.Max(1,-entryAt-36),0,1);
+        double u=Limit((s-road.Box-20)/100,0,1);
+        double next=entryOffset+(lane-entryOffset)*t*t*(3-2*t)+(3.3*u*u*(3-2*u));
+        heading=Math.Atan2(next-offset,Math.Max(ds,.001));offset=next;
+        steer=wheelAngle=kerb=runoff=slip=impact=locking=spinLoss=slide=0;contact=false;
+        if(stop){progress=road.Box;service=3+damage*6;speed=0;heading=0;}
+        if(u>=1){InLane=false;heading=0;acceleration=0;}
+    }
     public double Grip {get{
         double fresh=compound==0?1.055-.53*wet:compound==1?1-.47*wet:.82+.065*wet;
         return strategy?fresh*(1-.29*wear)*(1-.18*damage)*downforce:1;
@@ -53,15 +103,13 @@ public partial class Drive {
     public void Tick(double dt,double wheel,double gas,double brake){
         if(service>0){
             speed=0;clock+=dt;service=Math.Max(0,service-dt);
-            if(service==0){RefreshTyres(); wear=damage=0;compound=nextTyre;pit=false;}
+            if(service==0){progress=road.Box;RefreshTyres(); wear=damage=0;compound=nextTyre;pit=false;}
             return;
         }
-        double toBox=road.length-progress;
-        if(strategy&&pit&&toBox<370&&toBox>18){
-            double cap=Math.Min(45,Math.Sqrt(Math.Max(0,22*(toBox-52))));
-            if(speed>cap){gas=0;brake=1;}
-            if(toBox<=53&&speed<4){service=3+damage*6;speed=0;return;}
+        if(strategy&&pit&&!InLane&&road.length-progress<=Entry&&road.length-progress>260){
+            InLane=true;entryOffset=offset;entryAt=progress-road.length;
         }
+        if(InLane){LaneTick(dt);return;}
         int i=Index;
         double k=road.bend[i],grip=15+0.0038*speed*speed;
         double target=97;
@@ -91,18 +139,14 @@ public partial class Drive {
         acceleration=gas*thrust*power*delivery*(1-.35*damage)*(1-.15*wet)-brake*(22+.002*speed*speed)*surface-drag;
         speed=Limit(speed+dt*acceleration,0,97);
         // Quick release prevents a held digital steering input after lifting a key.
-        if(strategy&&pit&&toBox<370&&toBox>18){
-            double targetLane=-road.width+1.38;
-            wheel=Limit((targetLane-offset)*.065-heading,-.45,.45);
-        }
         double rate=Math.Abs(wheel)<.01?7:3.6;
         #if UNITY_IOS || UNITY_ANDROID
         // Mobile manual steering only. Keep the original high-speed and pit response.
-        double agility = Assisted || (strategy && pit && toBox>18 && toBox<370)
+        double agility = Assisted
             ? 0 : Limit((55-speed)/30,0,1);
         if(Math.Abs(wheel)>=.01) rate+=.9*agility;
 #endif
-        if(player && Math.Abs(wheel)>.01 && !pit)rate*=sensitivity;
+        if(player && Math.Abs(wheel)>.01)rate*=sensitivity;
         steer+=Limit(wheel-steer,-dt*rate,dt*rate);
         
         double ds=speed*Math.Cos(heading)*dt/Limit(1-k*offset,.65,1.45);
@@ -113,12 +157,12 @@ public partial class Drive {
 #endif
         double yaw=speed*Math.Tan(wheelAngle)/3.6;
         // Follow the local tangent on request. No target lane or offset spring.
-        if(Assisted||strategy&&pit&&toBox<370&&toBox>18){
+        if(Assisted){
             double follow=k*ds/dt-2.7*heading*Math.Min(1,speed/4);
             yaw+=follow;
             wheelAngle=Math.Atan(3.6*yaw/Math.Max(speed,.1));
         }
-        if(player && !Assisted && !pit){
+        if(player && !Assisted){
             yaw+=slide;
             grip*=1+wing*.07*Math.Min(1,speed*speed/2400);
         }
@@ -144,11 +188,7 @@ public partial class Drive {
         }
         offset=next;
         acceleration=(speed-before)/dt;
-        clock+=dt;progress+=ds;
-        if(progress>=road.length){
-            progress-=road.length;lastLap=clock;clock=0;laps++;
-            if(best==0||lastLap<best)best=lastLap;
-        }
+        Timing(dt,ds);
     }
 }
 }
