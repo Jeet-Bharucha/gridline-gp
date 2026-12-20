@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gridline GP</title>
+<meta name="claude:search" content="Gridline GP is a 3D open-wheel racing game that runs in the browser. Players race a field of AI cars, set time trial laps against their own ghost, or run a full championship across ten circuits from Italy, Monaco, Britain, Japan, Belgium, Brazil, the United States, Australia, Singapore and Bahrain. A garage lets players paint their car, name their team and tune downforce, gearing and steering. It resembles a Formula-style racing sim with keyboard, gamepad and touch controls.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Titillium+Web:ital,wght@0,400;0,600;0,700;0,900;1,900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="loading">Gridline GP is loading the 3D engine…</div>
+<canvas id="c"></canvas>
+<div id="hud" hidden>
+ <div class="h-pos"><div class="h-box"><small>Position</small><b id="hPos">P1</b></div><div class="h-box"><small id="hLapL">Lap</small><b id="hLap">1/3</b></div></div>
+ <div id="tower"></div>
+ <button id="pbtn" data-act="pause" aria-label="Pause">II</button>
+ <div class="h-time">
+  <div class="h-box"><small>Lap</small><span id="hCur">0:00.000</span></div>
+  <div class="h-box"><small>Last</small><span id="hLast">--:--.---</span></div>
+  <div class="h-box"><small>Best</small><span id="hBest">--:--.---</span></div>
+  <div class="h-box" id="hDeltaBox" hidden><small>Ghost</small><span id="hDelta">+0.000</span></div>
+ </div>
+ <canvas id="map" width="340" height="340"></canvas>
+ <div class="h-speed"><div class="h-gear"><span id="hGear">N</span><div><b id="hSpd">0</b><br><small id="hUnit">km/h</small></div></div><div class="rev"><i id="hRev"></i></div></div>
+ <div id="lights" hidden><i></i><i></i><i></i><i></i><i></i></div>
+ <div id="msg"></div>
+</div>
+<div id="touch" hidden>
+ <div><button data-k="left" aria-label="Steer left">◀</button><button data-k="right" aria-label="Steer right">▶</button></div>
+ <div class="r"><button data-k="up" aria-label="Throttle">▲</button><button data-k="down" aria-label="Brake">▼</button></div>
+</div>
+<div id="ui" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="js/config.js"></script>
+<script src="js/tracks.js"></script>
+<script src="js/game.js"></script>
+<script src="js/online.js"></script>
+</body>
+</html>
