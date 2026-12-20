@@ -28,6 +28,7 @@ Then open http://localhost:8080.
 | `index.html` | Page shell, HUD and script tags |
 | `css/style.css` | Menus and HUD styling |
 | `js/tracks.js` | Circuit definitions |
+| `js/car.js` | Detailed car model, liveries, tyres and materials |
 | `js/game.js` | Rendering, physics, AI, modes and menus |
 | `js/config.js` | Public Supabase URL and publishable key |
 | `js/online.js` | Accounts, clans, leaderboards and live races |
