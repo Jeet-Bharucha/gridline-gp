@@ -20,7 +20,17 @@ public partial class World {
             int p=pos.Count-n;
             ids.AddRange(new[]{0,j+1,j,p,p+j,p+j+1});
         }
-        var mesh=new Mesh{name=label};mesh.SetVertices(pos);mesh.SetTriangles(ids,0);mesh.RecalculateNormals();meshes.Add(mesh);
+        var mesh=new Mesh{name=label};mesh.SetVertices(pos);
+        if(finish=="D71938"){
+            finish="D61939";
+            var uv=new Vector2[pos.Count];
+            for(int k=0;k<pos.Count;k++){
+                var p=pos[k];
+                float flank=centre==0?0:Mathf.Sign(centre)*(.51f-p.y)*.48f;
+                uv[k]=new Vector2(.5f+(p.x+flank)*.5f,(p.z+2.25f)*100/512);
+            }
+            mesh.uv=uv;
+        }mesh.SetTriangles(ids,0);mesh.RecalculateNormals();meshes.Add(mesh);
         Transform obj=Group(label,shell);
         obj.gameObject.AddComponent<MeshFilter>().sharedMesh=mesh;
         obj.gameObject.AddComponent<MeshRenderer>().sharedMaterial=Paint(finish);
@@ -33,7 +43,7 @@ public partial class World {
     Transform tailLamp;
     void BuildCar(){
         car=Group("Apex 01",root.transform);shell=Group("Sprung body",car);
-        const string red="D71938",black="121723",ivory="F6F3E7",gold="FFAF34";
+        const string red="D71938",black="121723",gold="FFAF34";
         Body("Venturi floor",black,0,new Vector4(-2.13f,.22f,.52f,.025f),new Vector4(-1.32f,.12f,.58f,.05f),new Vector4(-1.1f,.125f,.89f,.044f),new Vector4(.82f,.125f,.87f,.04f),new Vector4(1.21f,.12f,.32f,.035f));
         Body("Survival cell and nose",red,0,new Vector4(-1.96f,.37f,.17f,.16f),new Vector4(-.6f,.49f,.39f,.35f),new Vector4(.12f,.46f,.395f,.32f),new Vector4(.86f,.48f,.34f,.28f),new Vector4(1.24f,.51f,.27f,.18f),new Vector4(2.22f,.34f,.135f,.11f),new Vector4(2.66f,.245f,.105f,.075f),new Vector4(2.71f,.24f,.066f,.046f));
         Body("Engine cover",red,0,new Vector4(-1.94f,.54f,.065f,.11f),new Vector4(-1.2f,.65f,.21f,.28f),new Vector4(-.53f,.79f,.26f,.37f),new Vector4(-.22f,.91f,.165f,.32f),new Vector4(-.1f,.96f,.142f,.27f));
@@ -42,16 +52,15 @@ public partial class World {
         Part(shell,"FCDD37",new Vector3(0,.96f,.23f),new Vector3(.32f,.34f,.36f),PrimitiveType.Sphere);
         Part(shell,"182A44",new Vector3(0,.984f,.315f),new Vector3(.327f,.122f,.238f),PrimitiveType.Sphere);
         Link(new Vector3(0,.74f,.78f),new Vector3(0,1,.68f),.044f);
-        Part(shell,ivory,new Vector3(0,.54f,1.98f),new Vector3(.072f,.016f,1.24f)).localRotation=Quaternion.Euler(11.9f,0,0);
         for(int k=-3;k<=3;k++)Part(shell,black,new Vector3(.147f*k,.17f,-1.94f),new Vector3(.017f,.165f,.54f)).localRotation=Quaternion.Euler(9,0,0);
         tailLamp=Part(shell,"FF2923",new Vector3(0,.36f,-2.24f),new Vector3(.157f,.124f,.065f));
         for(int s=-1;s<=1;s+=2){
             Body("Undercut sidepod",red,s*.512f,new Vector4(-1.23f,.29f,.058f,.069f),new Vector4(-.76f,.365f,.177f,.155f),new Vector4(.05f,.49f,.328f,.202f),new Vector4(.54f,.535f,.327f,.184f),new Vector4(.68f,.55f,.279f,.126f));
             Body("Intake",black,s*.55f,new Vector4(.669f,.55f,.23f,.094f),new Vector4(.691f,.553f,.214f,.083f));
-            Body("Shoulder stripe",ivory,s*.689f,new Vector4(-.55f,.48f,.016f,.01f),new Vector4(.04f,.65f,.059f,.016f),new Vector4(.54f,.68f,.062f,.016f));
+            Body("Intake lip","EDECEF",s*.55f,new Vector4(.63f,.651f,.216f,.015f),new Vector4(.69f,.645f,.224f,.014f),new Vector4(.719f,.635f,.211f,.006f));
+            Body("Floor edge",black,s*.815f,new Vector4(-1.18f,.165f,.013f,.028f),new Vector4(-.42f,.179f,.05f,.037f),new Vector4(.77f,.179f,.048f,.021f));
             for(int j=0;j<5;j++)Part(shell,black,new Vector3(.52f*s,.666f-.018f*j,-.07f*j),new Vector3(.18f,.022f,.028f)).localRotation=Quaternion.Euler(0,s*14,0);
-            Link(new Vector3(s*.33f,.8f,-.015f),new Vector3(s*.307f,1,.45f),.047f);
-            Link(new Vector3(s*.307f,1,.45f),new Vector3(0,1,.68f),.047f);
+            Link(new Vector3(s*.32f,.776f,-.11f),new Vector3(.32f*s,.9f,.08f),.059f,red);
             Link(new Vector3(s*.32f,.72f,.5f),new Vector3(s*.66f,.84f,.57f),.025f);
             Part(shell,red,new Vector3(s*.68f,.847f,.57f),new Vector3(.183f,.092f,.085f));
             Part(shell,black,new Vector3(s*.83f,.174f,-.08f),new Vector3(.045f,.11f,1.75f));
@@ -80,14 +89,17 @@ public partial class World {
                 Link(new Vector3(s*.19f,.615f,z-.12f),new Vector3(s*.736f,.23f,z),.037f);
             }
         }
-        for(int j=0;j<4;j++){
-            Part(shell,j==3?red:black,new Vector3(0,.119f+j*.047f,2.69f-j*.158f),new Vector3(1.92f-j*.102f,.034f,.243f)).localRotation=Quaternion.Euler(6+j*6,0,0);
+        for(int j=0;j<4;j++)Foil(j);
+        Body("Fin", "EDECEF",0,new Vector4(-1.78f,.707f,.012f,.129f),new Vector4(-1.14f,.918f,.014f,.119f),new Vector4(-.48f,1.085f,.016f,.071f));
+        for(int side=-1;side<=1;side+=2){
+            Link(new Vector3(.09f*side,.97f,-.68f),new Vector3(.18f*side,.72f,-1.36f),.023f,"EDECEF");
+            Part(shell,"EDECEF",new Vector3(side*.555f,.82f,-2.44f),new Vector3(.042f,.163f,.044f));
         }
         Part(shell,black,new Vector3(0,.83f,-2.105f),new Vector3(1.09f,.059f,.373f)).localRotation=Quaternion.Euler(-10,0,0);
         Part(shell,red,new Vector3(0,1.015f,-2.295f),new Vector3(1.1f,.055f,.247f)).localRotation=Quaternion.Euler(-36,0,0);
         Part(shell,black,new Vector3(0,.48f,-2.155f),new Vector3(.957f,.04f,.155f));
         foreach(var tyre in wheels)MergeParts(tyre);
-        Details();MergeParts(shell,tailLamp);Coachwork();FinishKit();
+        Details();MergeParts(shell,tailLamp);Coachwork();
     }
     void Disc(Transform parent,string color,float x,float diameter,float halfWidth){
         Part(parent,color,new Vector3(x,0,0),new Vector3(diameter,halfWidth,diameter),PrimitiveType.Cylinder).localRotation=Quaternion.Euler(0,0,90);

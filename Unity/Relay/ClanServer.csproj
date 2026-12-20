@@ -5,6 +5,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../Assets/Scripts/Design.cs" />
     <Compile Include="ClanServer.cs" />
     <Compile Include="../Assets/Scripts/Club.cs" />
     <Compile Include="../Assets/Scripts/Grid.cs" />

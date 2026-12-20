@@ -36,12 +36,14 @@ public partial class GridlineGame {
         clip.SetData(samples,0);return clip;
     }
     AudioSource Voice(AudioClip clip){
-        var s=gameObject.AddComponent<AudioSource>();s.clip=clip;
+        var node=new GameObject("Engine channel");
+        node.transform.SetParent(transform,false);
+        var s=node.AddComponent<AudioSource>();s.playOnAwake=false;s.clip=clip;
         if(clip!=null){s.loop=true;s.volume=0;s.Play();}
         return s;
     }
     void AudioStart(){
-        turbo=Voice(Synth(4));coast=Voice(Synth(2));motor=Voice(Synth(0));tunnelEcho=gameObject.AddComponent<AudioEchoFilter>();tunnelEcho.delay=108;tunnelEcho.decayRatio=.32f;tunnelEcho.wetMix=0;enemy=Voice(motor.clip);intake=Voice(Synth(1));air=Voice(Synth(2));
+        turbo=Voice(Synth(4));coast=Voice(Synth(2));motor=Voice(Synth(0));tunnelEcho=motor.gameObject.AddComponent<AudioEchoFilter>();tunnelEcho.delay=108;tunnelEcho.decayRatio=.32f;tunnelEcho.wetMix=0;enemy=Voice(motor.clip);intake=Voice(Synth(1));air=Voice(Synth(2));
         tyres=Voice(Synth(3));box=Voice(Synth(4));fx=Voice(null);
         shiftClip=Synth(5);hitClip=Synth(6);beep=Synth(7);
     }

@@ -13,17 +13,20 @@ public partial class GridlineGame {
     void Restore(){
         try{profile=PlayerPrefs.HasKey(SaveKey)?JsonUtility.FromJson<Career>(PlayerPrefs.GetString(SaveKey)):new Career();}catch{profile=null;}
         if(profile==null||profile.points==null||profile.points.Length!=6||profile.motor==null||profile.motor.Length!=3||profile.aero==null||profile.aero.Length!=3||profile.driver==null||profile.chassis<0||profile.chassis>2||profile.round<0||profile.round>10)profile=new Career();
-        profile.skin=Mathf.Clamp(profile.skin,0,3);
-        paint=Mathf.Clamp(PlayerPrefs.GetInt("gp5.paint",1),0,5);names[0]=profile.driver;
+        profile.skin=Mathf.Clamp(profile.skin,0,5);
+        int saved=PlayerPrefs.GetInt("gp81.design",-1);
+        if(saved>=0&&saved<Design.Count)design=Design.Decode(saved);
+        else design=new Design{trim=profile.skin==2?9:profile.skin==3?6:5,number=7};
+        paint=Mathf.Clamp(PlayerPrefs.GetInt("gp5.paint",1),0,11);names[0]=profile.driver;
     }
     void SaveCareer(){
         if(string.IsNullOrWhiteSpace(profile.driver))profile.driver="RIVER";
         names[0]=profile.driver.ToUpperInvariant();
-        PlayerPrefs.SetString(SaveKey,JsonUtility.ToJson(profile));PlayerPrefs.SetInt("gp5.paint",paint);PlayerPrefs.Save();
+        PlayerPrefs.SetInt("gp81.design",CurrentDesign.Code);PlayerPrefs.SetString(SaveKey,JsonUtility.ToJson(profile));PlayerPrefs.SetInt("gp5.paint",paint);PlayerPrefs.Save();
     }
-    void ApplyCar(){world.Livery(paint);world.Wrap(profile.skin);world.Custom(profile.helmet,profile.suit,profile.chassis);}
+    void ApplyCar(){world.Dress(world.car,0,CurrentDesign);world.Custom(profile.helmet,profile.suit,profile.chassis);}
     void Garage(){
-        if(page==1||page==2){Workshop();return;}
+        if(page==1||page==2||page==5){Workshop();return;}
         float left=(W-924)/2,top=(H-452)/2;
         Fill(new Rect(left,top,924,452),Ink);
         Label(new Rect(left+24,top+12,680,45),"GRIDLINE    /    "+profile.credits+" CR     "+profile.prints+" BP",24,Color.white);

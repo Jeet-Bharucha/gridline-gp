@@ -1,0 +1,45 @@
+namespace Gridline {
+// Mixed-radix encoding keeps the clan packet to one integer per car.
+public struct Design {
+    public int body,trim,pattern,finish,rims,number,helmet,suit,kit;
+    public const int Count=12*12*6*3*4*100*6*6*3;
+    public int Code => body+12*(trim+12*(pattern+6*(finish+3*(rims+4*(number+100*(helmet+6*(suit+6*kit)))))));
+    public static Design Decode(int value){
+        if(value<0||value>=Count)throw new System.ArgumentOutOfRangeException();
+        int Take(int radix){int v=value%radix;value/=radix;return v;}
+        return new Design{body=Take(12),trim=Take(12),pattern=Take(6),finish=Take(3),rims=Take(4),
+            number=Take(100),helmet=Take(6),suit=Take(6),kit=Take(3)};
+    }
+    // A longitudinal texture projected over the nose, cowl and flanks.
+    static readonly string[] glyphs={"75557","26227","71747","71717","55711","74717","74757","71111","75757","75717"};
+    public int InkAt(int x,int y){
+        int u=System.Math.Abs(2*x-255);
+        if(y>=362&&y<412&&u<32){
+            int row=(y-362)/10;
+            int px=127-x+14+(row-2);
+            if(px>=0&&px<28&&px%16<12){
+                int digit=px<16?number/10:number%10;
+                if(((glyphs[digit][row]-'0')&(4>>(px%16/4)))!=0)return 3;
+            }
+            return 2;
+        }
+        int sweep=u+(y-240)*3/5;
+        switch(pattern){
+            case 1:return u<13||u>=144&&u<178?1:u<20||u>=178&&u<184?2:0;
+            case 2:return sweep>165?2:sweep>112||u<8?1:0;
+            case 3:return (u+y*2)%92<16?1:(u+y*2)%92<43?2:0;
+            case 4:
+                int v=(int)(u+wave[y]+wave[(y+u)%512]*.52f+100);
+                return v%83<7||v%83>74?2:v%83<42?1:0;
+            case 5:return u<18?1:((u/28+y/22)%2==0&&u>95&&y>110&&y<292)?1:u>79?2:0;
+            default:return 0;
+        }
+    }
+    static readonly int[] wave=Wave();
+    static int[] Wave(){
+        var a=new int[512];
+        for(int i=0;i<a.Length;i++)a[i]=(int)(27*System.Math.Sin(i*.049)+9*System.Math.Cos(i*.11));
+        return a;
+    }
+}
+}

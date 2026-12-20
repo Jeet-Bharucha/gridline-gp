@@ -1,0 +1,27 @@
+using Gridline;
+using System;
+using System.Collections.Generic;
+class DesignTest {
+    static void Main(){
+        var seen=new HashSet<string>();
+        var samples=new Random(81);
+        for(int i=0;i<10000;i++){
+            int c=i==0?Design.Count-1:samples.Next(Design.Count);
+            if(Design.Decode(c).Code!=c)throw new Exception("design codec");
+        }
+        for(int n=0;n<100;n++){
+            var d=new Design{number=n};
+            var a=new char[64*50];
+            for(int y=362;y<412;y++)for(int x=96;x<160;x++)
+                a[(y-362)*64+x-96]=(char)d.InkAt(x,y);
+            if(!seen.Add(new string(a)))throw new Exception("duplicate race number");
+        }
+        for(int i=0;i<6;i++){
+            var d=new Design{pattern=i};
+            int[] histogram=new int[4];
+            for(int y=0;y<512;y++)for(int x=0;x<256;x++)histogram[d.InkAt(x,y)]++;
+            if(histogram[3]==0||i>0&&histogram[1]==0)throw new Exception("missing ink");
+        }
+        Console.WriteLine("100 numbers, 6 patterns and 10000 design round trips passed.");
+    }
+}

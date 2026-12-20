@@ -116,7 +116,12 @@ public partial class World {
         if(sky!=null)sky.SetVector("_SunDir",-sun.transform.forward);
         Asphalt(palette["343942"]);PitMarkings();Reflect(night);Atmosphere(sun);Fencing();Trails();RaceTrim();BuildCar();Motorsport();Place(new Drive(t),0);
     }
+    int sidewall=-1;
     public void Place(Drive d,float dt){
+        if(sidewall!=d.compound){
+            sidewall=d.compound;
+            Paint("ED3C37").color=sidewall==0?new Color(.95f,.13f,.1f):sidewall==1?Color.white:new Color(.1f,.45f,1);
+        }
         int i=d.Index;float f=(float)(d.progress/track.step-i);
         var dir=Vector3.Lerp(Point(i+1)-Point(i-1),Point(i+2)-Point(i),f);
         car.position=Vector3.Lerp(Point(i),Point(i+1),f)+Vector3.Lerp(Right(i),Right(i+1),f)*(float)d.offset+Vector3.up*.04f;
@@ -137,6 +142,7 @@ public partial class World {
         if(reflection!=null){RenderSettings.customReflectionTexture=null;Object.Destroy(reflection);}
         root.SetActive(false);Object.Destroy(root);
         if(sky!=null){RenderSettings.skybox=null;Object.Destroy(sky);}
+        foreach(var film in films)if(film!=null)Object.Destroy(film);
         foreach(var texture in textures)Object.Destroy(texture);
         foreach(var mesh in meshes)Object.Destroy(mesh);
         foreach(var m in palette.Values)Object.Destroy(m);

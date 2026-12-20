@@ -14,7 +14,7 @@ public partial class GridlineGame {
     double remote;
     static readonly string[] modes={"TIME TRIAL","GRAND PRIX","FRIEND DUEL"};
     static readonly string[] levels={"ROOKIE","SPORT","PRO"};
-    static readonly string[] shades={"ROSSO","COBALT","PAPAYA","JADE","VIOLET","PEARL"};
+    static readonly string[] shades={"ROSSO","COBALT","PAPAYA","JADE","VIOLET","PEARL","ONYX","CYAN","PINK","GOLD","SILVER","LIME"};
     void Disconnect(){
         CloseClub();
         if(link!=null)link.Dispose();
@@ -40,8 +40,8 @@ public partial class GridlineGame {
                 waiting=true;
             }catch(Exception){Back(online?"Enter relay IPv4 and 8-digit invite.":"Check local IPv4 and UDP port 41786.");return;}
         }
-        int color=mode==2?(host?0:1):paint;
-        world.Livery(color);world.Custom(profile.helmet,profile.suit,mode==1?profile.chassis:0);
+        int color=paint;
+        ApplyCar();
         grid=new Grid(drive,mode==1?5:mode==2?1:0,mode==0?int.MaxValue:laps,pace);
         if(mode==2){drive.offset=host?2:-2;grid.cars[1].offset=-drive.offset;grid.cars[1].progress=0;}
         SetupStrategy();world.Place(drive,0);world.Field(grid,color);world.ShowLine(line);
@@ -80,7 +80,7 @@ public partial class GridlineGame {
             }else address=GUI.TextField(new Rect(449,a+53,cell,46),address,15,new GUIStyle(GUI.skin.textField){fontSize=16,alignment=TextAnchor.MiddleCenter});
             if(Button(new Rect(457+cell,a+53,cell,46),online?"JOIN ROOM":"JOIN IP"))Begin(false);
         }else{
-            if(Button(new Rect(449,a+53,cell,46),shades[paint])){paint=(paint+1)%6;world.Livery(paint);}
+            if(Button(new Rect(449,a+53,cell,46),shades[paint])){paint=(paint+1)%12;ApplyCar();SaveCareer();}
             if(Button(new Rect(457+cell,a+53,cell,46),mode==1?"AI  "+levels[pace]:"CAM  "+(view+1))){
                 if(mode==1)pace=(pace+1)%3;else view=(view+1)%4;
             }

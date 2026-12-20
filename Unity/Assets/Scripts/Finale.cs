@@ -47,7 +47,7 @@ public partial class GridlineGame {
     }
     void PlayStage(){
         showStage=true;flagTime=Time.unscaledTime;
-        applause.Stop();applause.mute=!sound;applause.Play();
+        applause.Stop();applause.mute=!sound;if(applause.clip!=null)applause.Play();
     }
     void ShowResult(){
         float t=SinceFlag;

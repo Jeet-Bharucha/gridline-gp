@@ -2,14 +2,10 @@ using UnityEngine;
 using System.Collections.Generic;
 namespace Gridline {
 public partial class World {
-    public static readonly string[] Finishes={"D71938","178BFF","FF971C","21CA94","854FEA","F1F4F8"};
+    public static readonly string[] Finishes={"D71938","178BFF","FF971C","21CA94","854FEA","F1F4F8","151922","00E4FF","FF379F","DBAC53","BDC8D7","CAFF28"};
     readonly List<Transform> rivals=new List<Transform>();
     readonly List<Transform[]> tyres=new List<Transform[]>();
     Transform guide;
-    public void Livery(int index){
-        Color c;ColorUtility.TryParseHtmlString("#"+Finishes[index],out c);
-        palette["D71938"].color=c;
-    }
     public Transform Leader {get{return rivals.Count>0?rivals[rivals.Count-1]:car;}}
     public void RaceTrim(){
         // Give the pit fascia its own paint before changing car colours.
@@ -40,21 +36,16 @@ public partial class World {
         foreach(var old in rivals){old.gameObject.SetActive(false);Object.Destroy(old.gameObject);}
         rivals.Clear();tyres.Clear();
         for(int i=1;i<g.cars.Length;i++){
-            int style=club==null?i%4:club.Drivers[club.Slot(i)].Paint/6;
+            Design look=club!=null?Design.Decode(club.Drivers[club.Slot(i)].Paint):
+                new Design{body=(paint+i)%12,trim=(paint+i+5)%12,number=i*13,pattern=i%6,finish=i%3,rims=i%4,helmet=i%6,suit=i%6,kit=i%3};
             Transform rival=Object.Instantiate(car,root.transform);
             rivals.Add(rival);
-            foreach(var part in rival.GetComponentsInChildren<Transform>(true))
-                if(part.name.StartsWith("Livery "))part.gameObject.SetActive(part.name=="Livery "+style);
+            Dress(rival,i,look);
             var rims=new List<Transform>();
             foreach(var t in rival.GetComponentsInChildren<Transform>())if(t.name=="Slick")rims.Add(t);
             tyres.Add(rims.ToArray());
             foreach(var r in rival.GetComponentsInChildren<MeshRenderer>()){
-                if(r.sharedMaterial==palette["D71938"]){
-                    string hex=Finishes[club!=null?club.Drivers[club.Slot(i)].Paint%6:g.cars.Length==2?1-paint:(paint+i)%6];
-                    var body=Paint(hex=="D71938"?"E52038":hex);
-                    body.SetFloat("_Smoothness",.79f);body.SetFloat("_Metallic",.28f);
-                    r.sharedMaterial=body;
-                }
+                if(r.sharedMaterial==palette["ED3C37"])r.sharedMaterial=Paint("E92833");
                 if(r.sharedMaterial==palette["FF2923"])r.sharedMaterial=Paint("D12322");
             }
         }

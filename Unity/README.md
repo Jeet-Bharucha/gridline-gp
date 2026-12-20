@@ -1,4 +1,4 @@
-# Gridline GP | Unity V8
+# Gridline GP | Unity 8.1
 
 A C# open-wheel racing prototype for mobile and desktop. Try a time trial on one of ten circuits, tune steering response and brake bias, or race friends on a private network. [First drive and test plan](START-HERE.md).
 
@@ -15,6 +15,12 @@ In Unity Hub add the Unity subfolder of GridlineGP. Keep your previous project a
 ## Editor setup
 
 Open this folder as a project in Unity Hub with Unity 6000.7.1f1 or a later 6.7 LTS patch. Allow Unity Package Manager to finish on the first launch. The editor setup creates Gridline.unity and the Universal Render Pipeline assets. If necessary select **Gridline → Prepare time trial** and open Assets/Gridline.unity. Press Play.
+
+## Garage in 8.1
+
+Choose **Garage > Livery**. Select Body or Trim and tap a swatch. Cycle Wrap, surface finish and Rim. Tap each digit to change your race number. View cycles through full car, overhead and nose. Choose Done to save locally. Reset Look restores cobalt and pearl with number 07. Paint and numbers are cosmetic.
+
+Clan Race now sends your look, driver colors and chassis appearance to other players. Update all players together. Rebuild the optional relay if used. The older Friend Duel mode shows a stand-in opponent. Numbers can be shared by multiple drivers.
 
 ## Race day in V8
 
@@ -36,7 +42,7 @@ Desktop shows the keyboard guide when you launch. Press Enter or Save and Return
 
 ## Clan Race with 2 to 12 people
 
-Everyone must use V8. Choose your circuit and lap count in Grand Prix before selecting Clan Race. On the same trusted Wi-Fi, one player selects Host Room and shares the displayed IPv4 address and invite. Other drivers enter those values and select Join Room. Allow local network access when prompted. If the displayed host IP belongs to another adapter, use the Wi-Fi IPv4 address. Keep the host game open through results.
+Everyone including the optional relay must use 8.1. Choose your circuit and lap count in Grand Prix before selecting Clan Race. On the same trusted Wi-Fi, one player selects Host Room and shares the displayed IPv4 address and invite. Other drivers enter those values and select Join Room. Allow local network access when prompted. If the displayed host IP belongs to another adapter, use the Wi-Fi IPv4 address. Keep the host game open through results.
 
 Pick a driver name and one to four letters or digits as a clan tag. Matching tags form a team. The first connected driver starts the race. The room locks at launch. Race cars are non-contact. Finishers earn 12 points for first, 11 for second and so on. Clan totals sum the drivers' points. Disconnected drivers score zero. Stay through results to save completed clan races and points locally. Tags are self-selected and are not verified accounts. The room does not provide chat, invitations through an external service or public matchmaking.
 

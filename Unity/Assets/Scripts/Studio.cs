@@ -35,12 +35,11 @@ public partial class World {
             Part(shell,"A0D4F1",new Vector3(.68f*s,.848f,.525f),new Vector3(.148f,.062f,.012f));
             for(int n=0;n<4;n++){
                 Part(shell,carbon,new Vector3(.855f*s,.204f+.055f*n,.74f-.07f*n),new Vector3(.038f,.045f,.54f)).localRotation=Quaternion.Euler(-12,s*9,0);
-                Part(shell,"EBEDF0",new Vector3(s*.839f,.494f,.309f-.091f*n),new Vector3(.013f,.14f,.039f)).localRotation=Quaternion.Euler(-32,0,0);
             }
             Part(shell,red,new Vector3(.92f*s,.288f,2.51f),new Vector3(.103f,.046f,.53f)).localRotation=Quaternion.Euler(7,0,0);
             Part(shell,carbon,new Vector3(.139f*s,.99f,-.38f),new Vector3(.036f,.078f,.5f));
         }
-        for(int i=0;i<4;i++)Part(shell,"F6F3E7",new Vector3(0,.421f+i*.022f,2.27f-i*.095f),new Vector3(.219f,.011f,.042f)).localRotation=Quaternion.Euler(13,0,0);
+        Part(shell,"EDECEF",new Vector3(0,1.085f,-2.393f),new Vector3(1.09f,.028f,.042f)).localRotation=Quaternion.Euler(-36,0,0);
         Part(shell,"FCDD37",new Vector3(0,1.246f,-.32f),new Vector3(.31f,.048f,.095f));
         Part(shell,carbon,new Vector3(0,1.192f,-.318f),new Vector3(.05f,.126f,.068f));
         Part(shell,"BBC0CD",new Vector3(0,.61f,-2.02f),new Vector3(.155f,.23f,.155f),PrimitiveType.Cylinder).localRotation=Quaternion.Euler(90,0,0);

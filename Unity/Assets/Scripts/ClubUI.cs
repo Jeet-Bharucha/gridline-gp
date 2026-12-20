@@ -24,7 +24,7 @@ public partial class GridlineGame {
                 foreach(var ip in Dns.GetHostAddresses(Dns.GetHostName()))
                     if(Duel.Local(ip)&&!IPAddress.IsLoopback(ip)){local=ip.ToString();break;}
             }
-            club=new Club(make?"127.0.0.1":clubIP,pin,selected,laps,profile.driver,teamTag,paint+profile.skin*6,Time.realtimeSinceStartupAsDouble);
+            club=new Club(make?"127.0.0.1":clubIP,pin,selected,laps,profile.driver,teamTag,CurrentDesign.Code,Time.realtimeSinceStartupAsDouble);
             PlayerPrefs.SetString("gp6.club",teamTag);PlayerPrefs.Save();
             clubSaved=false;host=make;mode=2;waiting=true;menu=false;clubSetup=false;ended=false;status="";grid=null;
         }catch(Exception){CloseClub();roomNote="Check driver, teamTag, IP, invite and port 41788.";}
@@ -54,12 +54,12 @@ public partial class GridlineGame {
         for(int i=0;i<club.Drivers.Count;i++){
             var d=club.Drivers[i];float a=x+25+365*(i/6),b=y+104+37*(i%6);
             Fill(new Rect(a,b,352,33),i==club.Self?Accent:Slate);
-            Label(new Rect(a+9,b,341,33),"["+d.Tag+"]  "+d.Name+"   "+(ended?(d.Finish<0?"DNF":d.Finish==0?"RACING":TimeText(d.Finish*.001)):i==0?"LEADER":"READY"),16,Color.white);
+            Label(new Rect(a+9,b,341,33),"#"+Design.Decode(d.Paint).number.ToString("00")+" ["+d.Tag+"]  "+d.Name+"   "+(ended?(d.Finish<0?"DNF":d.Finish==0?"RACING":TimeText(d.Finish*.001)):i==0?"LEADER":"READY"),16,Color.white);
         }
         if(Button(new Rect(x+25,y+350,191,55),host?"CLOSE ROOM":"LEAVE")){Back();return;}
         if(host&&!ended){
             if(Button(new Rect(x+227,y+350,227,55),Time.unscaledTime<copiedUntil?"COPIED":"COPY INVITE")){
-                GUIUtility.systemCopyBuffer="Gridline GP V7 | Clan Race | "+tracks[selected].name+" | "+laps+" laps | Join Room | IP "+local+" | Invite "+pin+" | Clan "+teamTag+" | Same Wi-Fi or private network";
+                GUIUtility.systemCopyBuffer="Gridline GP 8.1 | Clan Race | "+tracks[selected].name+" | "+laps+" laps | Join Room | IP "+local+" | Invite "+pin+" | Clan "+teamTag+" | Same Wi-Fi or private network";
                 copiedUntil=Time.unscaledTime+2;
             }
             if(club.Drivers.Count>=2){
@@ -90,7 +90,7 @@ public partial class GridlineGame {
                 var d=grid.cars[i];int slot=club.Slot(i);
                 d.offset=slot%2==0?2:-2;d.progress=slot*5;
             }
-            world.Custom(profile.helmet,profile.suit,0);world.Place(drive,0);world.Field(grid,paint,club);world.ShowLine(line);
+            ApplyCar();world.Place(drive,0);world.Field(grid,paint,club);world.ShowLine(line);
         }
         countdown=(float)(club.Start-now);
         float f=1-Mathf.Exp(-Time.unscaledDeltaTime*18);
