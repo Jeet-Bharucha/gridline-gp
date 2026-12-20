@@ -1,0 +1,18 @@
+# Supabase CLI settings for Gridline GP (used by `npx supabase link` / `db push`).
+project_id = "gridline-gp"
+
+[api]
+enabled = true
+schemas = ["public"]
+
+[auth]
+enabled = true
+site_url = "http://localhost:8080"
+additional_redirect_urls = []
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+
+[realtime]
+enabled = true
