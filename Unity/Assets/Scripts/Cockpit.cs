@@ -7,15 +7,7 @@ public partial class World {
     Transform[] rpmLights=new Transform[9],embers=new Transform[14];
     Material rotors;
     void Motorsport(){
-        var weave=new Texture2D(64,64,TextureFormat.RGBA32,true);
-        for(int y=0;y<64;y++)for(int x=0;x<64;x++){
-            int u=(x+y)/4,v=(64+x-y)/4;
-            float c=((u+v/2)%2==0?.56f:.93f)+.05f*((x+y)%4);
-            weave.SetPixel(x,y,new Color(c,c,c));
-        }
-        weave.Apply(true,true);textures.Add(weave);
-        var carbon=Paint("121723");carbon.mainTexture=weave;carbon.mainTextureScale=new Vector2(7,5);
-        carbon.SetFloat("_Smoothness",.54f);carbon.SetFloat("_Metallic",.35f);
+        FinishMaterials();
         rotors=Paint("493F3F");rotors.EnableKeyword("_EMISSION");
         rim=Group("Carbon wheel",car);rim.localPosition=new Vector3(0,.962f,.864f);
         Part(rim,"121723",Vector3.zero,new Vector3(.269f,.118f,.036f));

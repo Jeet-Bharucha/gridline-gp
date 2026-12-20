@@ -59,7 +59,7 @@ public partial class GridlineGame {
         if(Button(new Rect(x+25,y+350,191,55),host?"CLOSE ROOM":"LEAVE")){Back();return;}
         if(host&&!ended){
             if(Button(new Rect(x+227,y+350,227,55),Time.unscaledTime<copiedUntil?"COPIED":"COPY INVITE")){
-                GUIUtility.systemCopyBuffer="Gridline GP 8.1 | Clan Race | "+tracks[selected].name+" | "+laps+" laps | Join Room | IP "+local+" | Invite "+pin+" | Clan "+teamTag+" | Same Wi-Fi or private network";
+                GUIUtility.systemCopyBuffer="Gridline GP 8.2 | Clan Race | "+tracks[selected].name+" | "+laps+" laps | Join Room | IP "+local+" | Invite "+pin+" | Clan "+teamTag+" | Same Wi-Fi or private network";
                 copiedUntil=Time.unscaledTime+2;
             }
             if(club.Drivers.Count>=2){

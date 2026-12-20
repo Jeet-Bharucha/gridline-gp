@@ -16,8 +16,8 @@ public partial class World {
         var shader=Shader.Find("Universal Render Pipeline/Lit");
         var m=new Material(shader);
         Color col; ColorUtility.TryParseHtmlString("#"+hex,out col);
-        if(hex=="56763B")col=new Color(.47f,.68f,.175f);
-        if(hex=="343942")col=new Color(.405f,.414f,.438f);
+        if(hex=="56763B")col=new Color(.33f,.505f,.145f);
+        if(hex=="343942")col=new Color(.332f,.341f,.358f);
         m.color=col; m.enableInstancing=true;
         m.SetFloat("_Smoothness",hex=="D71938"?.8f:hex=="42516B"?.68f:.21f);
         if(hex=="D71938")m.SetFloat("_Metallic",.29f);
@@ -66,6 +66,7 @@ public partial class World {
         obj.AddComponent<MeshRenderer>().sharedMaterial=Paint(color);
     }
     public World(Circuit t){
+        Shader.SetGlobalFloat("_GridStudio",0);
         track=t;root=new GameObject(t.name);float w=(float)t.width;
         Part(root.transform,t.theme=="desert"?"C9AE80":t.theme=="city"?"697080":"56763B",new Vector3(0,-.55f,0),new Vector3(9000,1,9000));
         Strip("343942",-w,w,.02f,.02f);
@@ -108,7 +109,7 @@ public partial class World {
         sun.transform.rotation=Quaternion.Euler(dusk?18:48,-36,0);
         sun.shadows=LightShadows.Soft;
         RenderSettings.ambientMode=UnityEngine.Rendering.AmbientMode.Flat;
-        RenderSettings.ambientLight=night?new Color(.27f,.33f,.48f):new Color(.62f,.66f,.74f);
+        RenderSettings.ambientLight=night?new Color(.27f,.33f,.48f):new Color(.48f,.51f,.59f);
         RenderSettings.fog=true;RenderSettings.fogMode=FogMode.ExponentialSquared;
         RenderSettings.fogDensity=.0027f;
         RenderSettings.fogColor=night?new Color(.045f,.08f,.16f):dusk?new Color(.93f,.57f,.37f):new Color(.65f,.8f,.94f);

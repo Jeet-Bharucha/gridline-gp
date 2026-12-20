@@ -29,8 +29,6 @@ public partial class World {
     void Details(){
         const string red="D71938",carbon="121723";
         for(int s=-1;s<=1;s+=2){
-            Link(new Vector3(.32f*s,.9f,.08f),new Vector3(.28f*s,1.06f,.49f),.056f,red);
-            Link(new Vector3(.28f*s,1.06f,.49f),new Vector3(0,1.04f,.71f),.054f,red);
             Link(new Vector3(.18f*s,.82f,.16f),new Vector3(.105f*s,.847f,.47f),.095f,"313F55");
             Part(shell,"A0D4F1",new Vector3(.68f*s,.848f,.525f),new Vector3(.148f,.062f,.012f));
             for(int n=0;n<4;n++){
@@ -48,19 +46,19 @@ public partial class World {
         Paint("182A44").SetFloat("_Metallic",.73f);
     }
     void Slick(Transform tyre,float w){
-        const int n=64;
+        const int n=80;
         float[] xs={-w,-w,-w+.008f,-w+.028f,0,w-.028f,w-.008f,w,w};
         float[] rs={.215f,.316f,.342f,.357f,.36f,.357f,.342f,.316f,.215f};
-        var vertices=new Vector3[n*xs.Length];var uv=new Vector2[vertices.Length];
+        var vertices=new Vector3[(n+1)*xs.Length];var uv=new Vector2[vertices.Length];
         var ids=new int[(xs.Length-1)*n*6];int at=0;
-        for(int j=0;j<xs.Length;j++)for(int i=0;i<n;i++){
+        for(int j=0;j<xs.Length;j++)for(int i=0;i<=n;i++){
             float a=2*Mathf.PI*i/n;
-            int k=j*n+i,b=j*n+(i+1)%n;
+            int k=j*(n+1)+i,b=k+1;
             vertices[k]=new Vector3(xs[j],rs[j]*Mathf.Cos(a),rs[j]*Mathf.Sin(a));
             uv[k]=new Vector2(j/8f,i/(float)n);
-            if(j==0)continue;
-            ids[at++]=k-n;ids[at++]=b-n;ids[at++]=k;
-            ids[at++]=k;ids[at++]=b-n;ids[at++]=b;
+            if(j==0||i==n)continue;
+            ids[at++]=k-(n+1);ids[at++]=b-(n+1);ids[at++]=k;
+            ids[at++]=k;ids[at++]=b-(n+1);ids[at++]=b;
         }
         var m=new Mesh{name="Rounded racing slick"};m.vertices=vertices;m.uv=uv;m.triangles=ids;m.RecalculateNormals();meshes.Add(m);
         var g=Group("Shoulder",tyre).gameObject;g.AddComponent<MeshFilter>().sharedMesh=m;
@@ -104,15 +102,18 @@ public partial class World {
             Part(presentation,metals[j],new Vector3(x,h*.5f,0),new Vector3(1.49f,h,1.55f));
             var sign=Group("Rank",presentation);sign.localPosition=new Vector3(x,h*.5f,-.78f);sign.localScale=Vector3.one*.52f;Digits(sign,(j+1).ToString());
             var body=champions[j]=Group("Driver",presentation);body.localPosition=new Vector3(x,h,0);
-            for(int s=-1;s<=1;s+=2){
-                Part(body,color,new Vector3(.126f*s,.4f,0),new Vector3(.219f,.82f,.25f));
-                Part(body,"151B28",new Vector3(.126f*s,.075f,-.056f),new Vector3(.235f,.15f,.4f));
+            if(model==null){bay=Group("Gridline workshop",root.transform);bay.position=Point(0)+Vector3.up*80;Hangar();bay.gameObject.SetActive(false);}
+            var pilot=Object.Instantiate(model,body,false);
+            pilot.localPosition=Vector3.zero;pilot.localRotation=Quaternion.Euler(0,180,0);
+            pilot.Find("Sleeves").gameObject.SetActive(false);
+            if(id!=0){
+                pilot.Find("Portrait").gameObject.SetActive(false);
+                pilot.Find("Race helmet").gameObject.SetActive(true);
+                foreach(var r in pilot.GetComponentsInChildren<MeshRenderer>(true))
+                    if(r.sharedMaterial==Paint(Suit)||r.sharedMaterial==Paint("FCDD37"))r.sharedMaterial=Paint(color);
             }
-            Awards(j,body,color);
-            Part(body,color,new Vector3(0,1.03f,0),new Vector3(.54f,.65f,.32f));
-            Part(body,"F6F3E7",new Vector3(0,1.16f,-.166f),new Vector3(.52f,.073f,.01f));
-            Part(body,id==0?(helmet==0?"E52038":Finishes[helmet]):color,new Vector3(0,1.57f,0),Vector3.one*.49f,PrimitiveType.Sphere);
-            Part(body,"182A44",new Vector3(0,1.59f,-.154f),new Vector3(.45f,.17f,.275f),PrimitiveType.Sphere);
+            pilot.gameObject.SetActive(true);
+            Awards(j,body,id==0?Suit:color);
         }
     }
     public void Ceremony(Camera lens,float time){CelebrationMotion(lens,time);}

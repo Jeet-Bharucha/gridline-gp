@@ -1,14 +1,15 @@
 namespace Gridline {
 // Mixed-radix encoding keeps the clan packet to one integer per car.
 public struct Design {
-    public int body,trim,pattern,finish,rims,number,helmet,suit,kit;
-    public const int Count=12*12*6*3*4*100*6*6*3;
-    public int Code => body+12*(trim+12*(pattern+6*(finish+3*(rims+4*(number+100*(helmet+6*(suit+6*kit)))))));
+    public int body,trim,pattern,finish,rims,number,helmet,suit,kit,carbon;
+    public const int Legacy=12*12*6*3*4*100*6*6*3;
+    public const int Count=Legacy*4;
+    public int Code => carbon*Legacy+body+12*(trim+12*(pattern+6*(finish+3*(rims+4*(number+100*(helmet+6*(suit+6*kit)))))));
     public static Design Decode(int value){
         if(value<0||value>=Count)throw new System.ArgumentOutOfRangeException();
         int Take(int radix){int v=value%radix;value/=radix;return v;}
         return new Design{body=Take(12),trim=Take(12),pattern=Take(6),finish=Take(3),rims=Take(4),
-            number=Take(100),helmet=Take(6),suit=Take(6),kit=Take(3)};
+            number=Take(100),helmet=Take(6),suit=Take(6),kit=Take(3),carbon=Take(4)};
     }
     // A longitudinal texture projected over the nose, cowl and flanks.
     static readonly string[] glyphs={"75557","26227","71747","71717","55711","74717","74757","71111","75757","75717"};

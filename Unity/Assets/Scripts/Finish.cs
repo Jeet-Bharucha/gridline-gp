@@ -14,7 +14,7 @@ public partial class GridlineGame {
         var profile=grade.profile;
         profile.Add<Tonemapping>().mode.Override(TonemappingMode.ACES);
         glare=profile.Add<Bloom>();glare.threshold.Override(.95f);glare.scatter.Override(.54f);
-        colour=profile.Add<ColorAdjustments>();colour.contrast.Override(9);colour.saturation.Override(7);
+        colour=profile.Add<ColorAdjustments>();colour.contrast.Override(6);colour.saturation.Override(-5);
         var border=profile.Add<Vignette>();border.intensity.Override(.21f);border.smoothness.Override(.51f);
         blur=profile.Add<MotionBlur>();blur.intensity.Override(0);blur.clamp.Override(.026f);
         ApplyQuality();
@@ -28,7 +28,7 @@ public partial class GridlineGame {
     void Exposure(){
         if(!high)return;
         bool night=tracks[selected].time=="night";
-        colour.postExposure.value=night?.67f:.25f;
+        colour.postExposure.value=page==1||page==2||page==5?.12f:night?.62f:.14f;
         glare.intensity.value=night?.56f:.16f;
         blur.intensity.value=menu||paused||ended?0:.22f*Mathf.InverseLerp(20,88,(float)drive.speed);
     }

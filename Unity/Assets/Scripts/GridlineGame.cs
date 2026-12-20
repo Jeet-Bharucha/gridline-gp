@@ -143,7 +143,8 @@ public partial class GridlineGame : MonoBehaviour {
         world.AnimateRig(drive,racing&&view==1,racing);
         Mirror(racing&&high&&quality==2&&countdown<-.6f&&view!=3);
         Transform t=world.car;
-        if(world.Showroom(cam,page==1||page==2||page==5,page==2,spinView,profile.helmet,profile.suit,garageShot))return;
+        if(page==2)FitPilot();
+        if(world.Showroom(cam,page==1||page==2||page==5,page==2,spinView,profile.helmet,profile.suit,garageShot,photo,closePilot))return;
         world.WeatherView(cam,drive,menu||waiting||ended?0:(float)grid.rain,Time.time);
         if(awarded){world.Ceremony(cam,SinceFlag);return;}
         if(!menu&&!waiting&&!ended&&countdown>1.1f){

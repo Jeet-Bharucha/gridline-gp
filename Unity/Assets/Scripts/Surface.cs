@@ -15,7 +15,7 @@ public partial class World {
             float speckle=Mathf.PerlinNoise(u*24,v*24);
             Vector3 n=new Vector3(x*.44f,y*.44f,1).normalized;
             a[i]=new Color(.5f+n.x*.5f,.5f+n.y*.5f,.5f+n.z*.5f,1);
-            b[i]=new Color(.035f,0,0,.57f+speckle*.3f+.12f*x);
+            b[i]=new Color(.035f,0,0,.55f+speckle*.38f+.11f*x+.09f*Mathf.Sin(6.28f*u*4));
         }
         normal.SetPixels32(a);normal.Apply(true,true);rough.SetPixels32(b);rough.Apply(true,true);
         textures.Add(normal);textures.Add(rough);

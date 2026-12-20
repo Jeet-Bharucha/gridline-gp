@@ -13,6 +13,7 @@ public partial class GridlineGame {
     void Restore(){
         try{profile=PlayerPrefs.HasKey(SaveKey)?JsonUtility.FromJson<Career>(PlayerPrefs.GetString(SaveKey)):new Career();}catch{profile=null;}
         if(profile==null||profile.points==null||profile.points.Length!=6||profile.motor==null||profile.motor.Length!=3||profile.aero==null||profile.aero.Length!=3||profile.driver==null||profile.chassis<0||profile.chassis>2||profile.round<0||profile.round>10)profile=new Career();
+        LoadPilot();
         profile.skin=Mathf.Clamp(profile.skin,0,5);
         int saved=PlayerPrefs.GetInt("gp81.design",-1);
         if(saved>=0&&saved<Design.Count)design=Design.Decode(saved);
@@ -21,10 +22,11 @@ public partial class GridlineGame {
     }
     void SaveCareer(){
         if(string.IsNullOrWhiteSpace(profile.driver))profile.driver="RIVER";
+        SavePilot();
         names[0]=profile.driver.ToUpperInvariant();
         PlayerPrefs.SetInt("gp81.design",CurrentDesign.Code);PlayerPrefs.SetString(SaveKey,JsonUtility.ToJson(profile));PlayerPrefs.SetInt("gp5.paint",paint);PlayerPrefs.Save();
     }
-    void ApplyCar(){world.Dress(world.car,0,CurrentDesign);world.Custom(profile.helmet,profile.suit,profile.chassis);}
+    void ApplyCar(){FitPilot();world.Dress(world.car,0,CurrentDesign);world.Custom(profile.helmet,profile.suit,profile.chassis);}
     void Garage(){
         if(page==1||page==2||page==5){Workshop();return;}
         float left=(W-924)/2,top=(H-452)/2;

@@ -3,58 +3,74 @@ namespace Gridline {
 public partial class World {
     Transform bay,model;
     bool displaying;
-    void BuildStudio(){
-        bay=Group("Gridline workshop",root.transform);bay.position=Point(0)+Vector3.up*80;
-        Part(bay,"444B57",Vector3.down*.135f,new Vector3(30,.27f,30));
-        Paint("444B57").SetFloat("_Smoothness",.73f);
-        Part(bay,"1C2431",Vector3.up*.022f,new Vector3(7.9f,.021f,7.9f),PrimitiveType.Cylinder);
+    void Hangar(){
+        var architecture=Group("Inspection bay",bay);
+        var slab=Paint("47494B");slab.mainTexture=Pattern("343942");slab.mainTextureScale=Vector2.one*7;
+        slab.SetFloat("_Smoothness",.48f);
+        Part(architecture,"47494B",Vector3.down*.135f,new Vector3(36,.27f,36));
         for(int i=0;i<4;i++){
-            Transform wall=Group("Service wall",bay);wall.localRotation=Quaternion.Euler(0,i*90,0);
-            Part(wall,"171F2A",new Vector3(0,3,-12),new Vector3(24,9,.4f));
-            for(int j=-5;j<=5;j++){
-                Part(wall,"344055",new Vector3(j*2,2,-11.74f),new Vector3(1.93f,3.87f,.14f));
-                Part(wall,"FFFAE8",new Vector3(j*2,3.73f,-11.64f),new Vector3(1.76f,.04f,.055f));
-                Part(wall,"A41832",new Vector3(j*2,.85f,-11.61f),new Vector3(1.94f,.25f,.06f));
+            var wall=Group("Wall",architecture);wall.localRotation=Quaternion.Euler(0,i*90,0);
+            Part(wall,"26292D",new Vector3(0,4,-14),new Vector3(28,10,.24f));
+            for(int j=-6;j<=6;j++){
+                Part(wall,"1C1D20",new Vector3(j*2,1.3f,-13.79f),new Vector3(1.985f,2.6f,.14f));
+                Part(wall,"393F46",new Vector3(j*2,4,-13.8f),new Vector3(1.84f,1.53f,.12f));
+                for(int k=-1;k<=1;k++)Part(wall,"17191D",new Vector3(j*2+k*.48f,4,-13.717f),new Vector3(.034f,1.55f,.04f));
+                Part(wall,"17191D",new Vector3(j*2,4,-13.71f),new Vector3(2,.047f,.04f));
+                if(j%3==0)Part(wall,"101216",new Vector3(j*2,3,-13.54f),new Vector3(.21f,8,.32f));
             }
-            Part(wall,"FFFAE8",new Vector3(0,.012f,-4.13f),new Vector3(8.21f,.013f,.065f));
-            Part(wall,"FFFAE8",new Vector3(0,4.64f,-3.1f),new Vector3(6.4f,.07f,.23f));
-            var light=Group("Softbox",wall).gameObject.AddComponent<Light>();
-            light.type=LightType.Point;light.range=9;light.intensity=9;
-            light.transform.localPosition=new Vector3(0,3.7f,-3);
+            Part(wall,"676763",new Vector3(0,2.64f,-13.68f),new Vector3(27,.036f,.036f));
+            for(int j=-1;j<=1;j++){
+                Part(wall,"101216",new Vector3(4*j,3.71f,-4.3f),new Vector3(3.33f,.098f,.19f));
+                Part(wall,"FFFAE8",new Vector3(4*j,3.644f,-4.3f),new Vector3(3.27f,.056f,.166f));
+                for(int s=-1;s<=1;s+=2)Part(wall,"22262A",new Vector3(4*j+s*1.32f,5.22f,-4.3f),new Vector3(.012f,3,.012f));
+            }
+            var light=Group("Inspection light",wall).gameObject.AddComponent<Light>();
+            light.type=LightType.Point;light.range=8;light.intensity=i==1?18:10;
+            light.color=i==1?new Color(.75f,.85f,1):new Color(1,.97f,.93f);
+            light.transform.localPosition=new Vector3(0,3,-2.8f);
         }
-        model=Group("Driver",bay);
-        const string suit="313F55",helmet="FCDD37",black="121723";
-        for(int s=-1;s<=1;s+=2){
-            Part(model,suit,new Vector3(.125f*s,.475f,0),new Vector3(.218f,.455f,.235f),PrimitiveType.Capsule).localRotation=Quaternion.Euler(0,0,s*4);
-            Part(model,black,new Vector3(.154f*s,.078f,.051f),new Vector3(.221f,.162f,.37f),PrimitiveType.Sphere);
-            Part(model,suit,new Vector3(.281f*s,1.174f,0),new Vector3(.182f,.255f,.198f),PrimitiveType.Capsule).localRotation=Quaternion.Euler(0,0,s*14);
-            Part(model,suit,new Vector3(.317f*s,.9f,.058f),new Vector3(.147f,.167f,.169f),PrimitiveType.Capsule).localRotation=Quaternion.Euler(-24,0,-s*7);
-            Part(model,black,new Vector3(.289f*s,.747f,.135f),new Vector3(.155f,.208f,.152f),PrimitiveType.Sphere);
-            Part(model,"F6F3E7",new Vector3(.125f*s,1.219f,.151f),new Vector3(.056f,.31f,.02f)).localRotation=Quaternion.Euler(0,0,-s*22);
-        }
-        Part(model,suit,new Vector3(0,1.096f,0),new Vector3(.503f,.377f,.33f),PrimitiveType.Capsule);
-        Part(model,black,new Vector3(0,.911f,0),new Vector3(.489f,.043f,.34f),PrimitiveType.Cylinder);
-        Part(model,black,new Vector3(0,1.416f,0),new Vector3(.367f,.065f,.32f),PrimitiveType.Cylinder);
-        Part(model,helmet,new Vector3(0,1.623f,.018f),new Vector3(.418f,.434f,.448f),PrimitiveType.Sphere);
-        Part(model,"182A44",new Vector3(0,1.654f,.137f),new Vector3(.416f,.158f,.273f),PrimitiveType.Sphere);
-        Part(model,"F6F3E7",new Vector3(0,1.71f,.112f),new Vector3(.42f,.039f,.287f),PrimitiveType.Sphere);
+        MergeParts(architecture);
+        Paint("26292D").mainTexture=Pattern("42516B");Paint("26292D").mainTextureScale=Vector2.one*3;
+        Pilot();
     }
-    public bool Showroom(Camera lens,bool active,bool driver,float angle,int helmet,int suit,int shot){
+    public bool Showroom(Camera lens,bool active,bool driver,float angle,int helmet,int suit,int shot,bool photo,bool close){
         if(!active){
-            if(displaying){bay.gameObject.SetActive(false);Place(new Drive(track),0);displaying=false;}
+            if(displaying){
+                Shader.SetGlobalFloat("_GridStudio",0);
+                bay.gameObject.SetActive(false);Place(new Drive(track),0);displaying=false;
+
+            }
             return false;
         }
-        if(bay==null)BuildStudio();
+        if(bay==null){
+            bay=Group("Gridline workshop",root.transform);bay.position=Point(0)+Vector3.up*80;
+            Hangar();
+        }
+        Shader.SetGlobalFloat("_GridStudio",1);
         displaying=true;bay.gameObject.SetActive(true);
-        car.position=bay.position+Vector3.up*.046f;
-        car.rotation=Quaternion.Euler(0,angle,0);
-        model.localPosition=driver?new Vector3(1.22f,.046f,2.24f):new Vector3(-2.86f,.046f,1.45f);
-        model.localRotation=Quaternion.Euler(0,driver?angle+54:14+Mathf.Sin(Time.time)*4,0);
-        lens.fieldOfView=driver?34:shot==0?33:shot==1?30:32;
-        lens.transform.position=bay.position+(driver?new Vector3(2.78f,1.31f,5.98f):shot==1?new Vector3(0,12.8f,.1f):shot==2?new Vector3(2.56f,.97f,5.46f):new Vector3(4.9f,2.55f,8.55f));
-        lens.transform.LookAt(driver?model.position+Vector3.up*.945f:bay.position+(shot==2?new Vector3(.24f,.55f,1.29f):new Vector3(.21f,.64f,0)));
-        float shift=Mathf.Atan(.404f*lens.aspect*Mathf.Tan(lens.fieldOfView*.5f*Mathf.Deg2Rad))*Mathf.Rad2Deg;
-        lens.transform.Rotate(0,-shift,0);
+        key.intensity=1.05f;
+        car.position=bay.position+Vector3.up*.008f;
+        car.rotation=Quaternion.Euler(0,driver?-42:angle,0);
+        model.gameObject.SetActive(driver);
+        model.localPosition=new Vector3(0,0,3.45f);
+        model.localRotation=Quaternion.Euler(0,angle+1.4f*Mathf.Sin(Time.time*.85f),0);
+        Vector3 aim=new Vector3(0,.64f,0),eye=new Vector3(4.9f,2.55f,8.55f);
+        float fov=photo?29:33;
+        if(driver){
+            aim=model.localPosition+Vector3.up*(close?1.55f:.92f);
+            eye=aim+new Vector3(0,close?.075f:.22f,close?1.24f:4.05f);
+            fov=close?29:32;
+        }else if(shot==1){eye=new Vector3(0,13,.1f);fov=30;}
+        else if(shot==2){eye=new Vector3(2.56f,.97f,5.46f);aim=new Vector3(.24f,.55f,1.29f);}
+        else if(shot==3){eye=new Vector3(0,.55f,8.5f);aim=new Vector3(0,.61f,0);fov=photo?13:17;}
+        else if(shot==4){eye=new Vector3(9.6f,1.04f,4.25f);fov=photo?19:29;}
+        else if(shot==5){aim=new Vector3(.54f,.27f,2.26f);eye=new Vector3(1.31f,.72f,3.18f);fov=32;}
+        lens.fieldOfView=fov;
+        lens.transform.position=bay.position+eye;lens.transform.LookAt(bay.position+aim);
+        if(!photo){
+            float shift=Mathf.Atan(.404f*lens.aspect*Mathf.Tan(fov*.5f*Mathf.Deg2Rad))*Mathf.Rad2Deg;
+            lens.transform.Rotate(0,-shift,0);
+        }
         return true;
     }
 }

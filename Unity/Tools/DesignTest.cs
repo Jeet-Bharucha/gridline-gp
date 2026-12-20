@@ -3,10 +3,14 @@ using System;
 using System.Collections.Generic;
 class DesignTest {
     static void Main(){
+        var old=Design.Decode(Design.Legacy-1);
+        if(old.carbon!=0||old.Code!=Design.Legacy-1)throw new Exception("8.1 design");
         var seen=new HashSet<string>();
         var samples=new Random(81);
         for(int i=0;i<10000;i++){
             int c=i==0?Design.Count-1:samples.Next(Design.Count);
+            var design=Design.Decode(c);
+            if(design.carbon!=c/Design.Legacy||design.kit>2)throw new Exception("carbon id");
             if(Design.Decode(c).Code!=c)throw new Exception("design codec");
         }
         for(int n=0;n<100;n++){

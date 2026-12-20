@@ -42,7 +42,7 @@ public static class GridlineSetup {
             AssetDatabase.CreateAsset(new Material(shader){enableInstancing=true},"Assets/Resources/RaceSurface.mat");
         }
         PlayerSettings.companyName="Gridline";
-        PlayerSettings.bundleVersion="8.1.0";
+        PlayerSettings.bundleVersion="8.2.0";
         PlayerSettings.productName="Gridline GP";
         PlayerSettings.Android.forceInternetPermission=true;
         PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone,"com.gridlinegp.racing");

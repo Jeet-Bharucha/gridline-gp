@@ -23,7 +23,7 @@ public partial class World {
             }
             if(type=="343942"){
                 float groove=Mathf.Abs(Mathf.Abs(u-.5f)-.057f);
-                f=.76f+.11f*broad+.16f*rough+.04f*streaks[x];
+                f=.675f+.23f*broad+.19f*rough+.038f*streaks[x]+.043f*Mathf.PerlinNoise(u*81,v*7);
                 f-=Mathf.Clamp01(1-groove*46)*(.15f+.13f*streaks[x]);
                 if(rough>.986f)f*=.57f;
                 if(y==164 && x>224)f*=.61f;

@@ -15,7 +15,14 @@ public partial class World {
             t.wrapMode=TextureWrapMode.Clamp;t.anisoLevel=4;
         }
         var inks=new Color32[]{Shade(d.body),Shade(d.trim),new Color32(13,17,26,255),Color.white};
-        for(int y=0;y<512;y++)for(int x=0;x<256;x++)pixels[y*256+x]=inks[d.InkAt(x,y)];
+        for(int y=0;y<512;y++)for(int x=0;x<256;x++){
+            int ink=d.InkAt(x,y);
+            var c=inks[ink];
+            if((d.carbon==1&&ink==1)||(d.carbon>=2&&ink==0)||(d.carbon==3&&ink!=3&&!(y>=362&&y<412&&Mathf.Abs(2*x-255)<32))){
+                c=new Color32(34,36,41,0);
+            }
+            pixels[y*256+x]=c;
+        }
         t.SetPixels32(pixels);t.Apply(true,false);printed[slot]=d.Code;
         return t;
     }
@@ -30,6 +37,7 @@ public partial class World {
             if(m==Paint("D71938")||m==Paint("D61939")||m==Paint("EDECEF")){
                 block.SetColor("_BaseColor",m==Paint("D61939")?Color.white:Shade(m==Paint("EDECEF")?d.trim:d.body));
                 if(m==Paint("D61939"))block.SetTexture("_BaseMap",film);
+                block.SetFloat("_Carbon",m==Paint("D61939")?1:d.carbon==3||d.carbon==1&&m==Paint("EDECEF")||d.carbon==2&&m==Paint("D71938")?2:0);
                 block.SetFloat("_Smoothness",d.finish==0?.84f:d.finish==1?.34f:.73f);
                 block.SetFloat("_Metallic",d.finish==2?.72f:.19f);
             }else if(m==Paint("493F3F")){

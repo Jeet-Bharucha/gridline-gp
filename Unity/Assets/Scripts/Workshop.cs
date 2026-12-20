@@ -1,8 +1,37 @@
 using UnityEngine;
 namespace Gridline {
 public partial class GridlineGame {
-    float spinView=-34;
-    int garageShot;
+    float spinView=0;
+    int garageShot=3;
+    bool photo,closePilot,visor;
+    int face,tone,hair,dye,piping;
+    static readonly string[] composites={"PARTS","TRIM","BODY","FULL"};
+    static readonly string[] haircuts={"CROP","SWEEP","CURL"};
+    void LoadPilot(){
+        int Pick(string k,int max,int start=0)=>Mathf.Clamp(PlayerPrefs.GetInt("pilot82."+k,start),0,max);
+        face=Pick("face",2);tone=Pick("tone",5,2);hair=Pick("cut",2,1);dye=Pick("dye",5);piping=Pick("stripe",11,5);
+        visor=Pick("visor",1)==1;
+    }
+    void SavePilot(){
+        PlayerPrefs.SetInt("pilot82.face",face);PlayerPrefs.SetInt("pilot82.tone",tone);
+        PlayerPrefs.SetInt("pilot82.cut",hair);PlayerPrefs.SetInt("pilot82.dye",dye);
+        PlayerPrefs.SetInt("pilot82.stripe",piping);PlayerPrefs.SetInt("pilot82.visor",visor?1:0);
+    }
+    void FitPilot(){world.Identity(face,tone,hair,dye,piping,visor);}
+    void DriverPanel(float x,float y){
+        profile.driver=GUI.TextField(new Rect(x,y,346,43),profile.driver,10,new GUIStyle(GUI.skin.textField){fontSize=21});
+        bool Pick(int i,string label)=>Button(new Rect(x+i%2*177,y+51+i/2*56,169,49),label);
+        if(Pick(0,"FACE   "+(face+1))){face=(face+1)%3;visor=false;closePilot=true;}
+        if(Pick(1,"SKIN   "+(tone+1))){tone=(tone+1)%6;visor=false;}
+        if(Pick(2,haircuts[hair])){hair=(hair+1)%3;visor=false;closePilot=true;}
+        if(Pick(3,"HAIR TONE  "+(dye+1))){dye=(dye+1)%6;visor=false;}
+        if(Pick(4,"SUIT   "+shades[profile.suit])){profile.suit=(profile.suit+1)%6;closePilot=false;ApplyCar();}
+        if(Pick(5,"TRIM   "+shades[piping])){piping=(piping+1)%12;closePilot=false;}
+        if(Pick(6,visor?"HELMET ON":"HELMET OFF"))visor=!visor;
+        if(Pick(7,"LID   "+shades[profile.helmet])){profile.helmet=(profile.helmet+1)%6;visor=true;ApplyCar();}
+        if(Pick(8,closePilot?"FULL BODY":"PORTRAIT"))closePilot=!closePilot;
+        if(Pick(9,"FACE FRONT"))spinView=0;
+    }
     Design design;
     Design CurrentDesign {
         get{
@@ -14,7 +43,7 @@ public partial class GridlineGame {
     static readonly string[] finishes={"FACTORY","TWIN STRIPE","APEX","SLASH","RIPPLE","CHECKER"};
     static readonly string[] gloss={"GLOSS","SATIN","METALLIC"};
     static readonly string[] wheelFinishes={"ONYX","GOLD","SILVER","TRIM"};
-    static readonly string[] lenses={"FULL CAR","OVERHEAD","NOSE"};
+    static readonly string[] lenses={"FULL CAR","OVERHEAD","NOSE","FRONT","SIDE","DETAIL"};
     bool trimMode;
     void LiveryPanel(float x,float y){
         if(Button(new Rect(x,y,168,40),"BODY",!trimMode))trimMode=false;
@@ -44,16 +73,22 @@ public partial class GridlineGame {
         if(Button(new Rect(x+176,y+263,170,45),"RESET LOOK")){
             design=new Design{trim=5,number=7};paint=1;profile.skin=0;ApplyCar();
         }
-        Label(new Rect(x,y+310,346,38),shades[paint]+"  /  "+shades[design.trim]+"   #"+design.number.ToString("00"),16,Soft);
+        if(Button(new Rect(x,y+314,346,39),"CARBON  /  "+composites[design.carbon])){
+            design.carbon=(design.carbon+1)%4;ApplyCar();
+        }
     }
     void Workshop(){
+        if(photo){
+            if(GUI.Button(new Rect(0,0,W,H),GUIContent.none,GUIStyle.none))photo=false;
+            return;
+        }
         float x=18,y=(H-460)/2;
         Fill(new Rect(x,y,380,460),Ink);Fill(new Rect(x,y,5,460),Accent);
         x+=17;
         Label(new Rect(x,y+7,348,34),profile.credits+" CR     /     "+profile.prints+" BP",19,Soft);
         if(Button(new Rect(x,y+48,110,41),"CARS",page==1)){page=1;notice="";}
         if(Button(new Rect(x+118,y+48,110,41),"LIVERY",page==5)){page=5;notice="";}
-        if(Button(new Rect(x+236,y+48,110,41),"DRIVER",page==2)){page=2;notice="";}
+        if(Button(new Rect(x+236,y+48,110,41),"DRIVER",page==2)){page=2;spinView=0;notice="";}
         if(page==5)LiveryPanel(x,y+100);
         else if(page==1){
             for(int i=0;i<3;i++){
@@ -72,25 +107,20 @@ public partial class GridlineGame {
             if(Button(new Rect(x,y+324,346,44),"SKIN   /   "+finishes[profile.skin])){
                 page=5;notice="";
             }
-        }else{
-            Label(new Rect(x,y+98,346,31),"DRIVER NAME",16,Soft);
-            profile.driver=GUI.TextField(new Rect(x,y+134,346,48),profile.driver,10,new GUIStyle(GUI.skin.textField){fontSize=21});
-            if(Button(new Rect(x,y+196,346,57),"HELMET   /   "+shades[profile.helmet])){profile.helmet=(profile.helmet+1)%6;ApplyCar();}
-            if(Button(new Rect(x,y+265,346,57),"SUIT   /   "+shades[profile.suit])){profile.suit=(profile.suit+1)%6;ApplyCar();}
-            Label(new Rect(x,y+328,345,40),"Body paint",16,Soft);
-        }
-        if(page!=5)for(int i=0;i<6;i++){
+        }else DriverPanel(x,y+100);
+        if(page==1)for(int i=0;i<6;i++){
             Color c;ColorUtility.TryParseHtmlString("#"+World.Finishes[i],out c);
             Rect r=new Rect(x+i*58,y+379,53,36);
             if(i==paint)Fill(new Rect(r.x-2,r.y-2,57,40),Color.white);
             Fill(r,c);if(GUI.Button(r,GUIContent.none,GUIStyle.none)){paint=i;ApplyCar();}
         }
-        if(page!=5)Label(new Rect(x,y+418,353,40),notice==""?shades[paint]+"    /    "+finishes[profile.skin]:notice,14,Soft);
+        if(page==1)Label(new Rect(x,y+418,353,40),notice==""?shades[paint]+"    /    "+finishes[profile.skin]:notice,14,Soft);
         if(Button(new Rect(416,14,145,44),"CAREER")){SaveCareer();page=3;notice="";}
         if(Button(new Rect(570,14,160,44),"STRATEGY")){SaveCareer();page=4;notice="";}
+        if(Button(new Rect(736,14,W-918,44),"PHOTO"))photo=true;
         if(Button(new Rect(W-175,14,159,44),"DONE",true)){SaveCareer();ApplyCar();page=0;}
         if(page!=2&&Button(new Rect(416,H-66,220,48),"VIEW  /  "+lenses[garageShot])){
-            garageShot=(garageShot+1)%3;spinView=garageShot==1?0:garageShot==2?24:-34;
+            garageShot=(garageShot+1)%lenses.Length;spinView=garageShot==0?-34:garageShot==2?24:0;
         }
         if(GUI.RepeatButton(new Rect(W-338,H-66,155,48),"ROTATE LEFT"))spinView-=Time.deltaTime*47;
         if(GUI.RepeatButton(new Rect(W-174,H-66,158,48),"ROTATE RIGHT"))spinView+=Time.deltaTime*47;

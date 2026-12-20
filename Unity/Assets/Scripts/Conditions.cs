@@ -29,7 +29,7 @@ public partial class World {
             rain=0;
         }
         var road=palette["343942"];
-        road.SetFloat("_Smoothness",.26f+.57f*rain);
+        road.SetFloat("_Smoothness",.34f+.62f*rain);
         road.SetFloat("_BumpScale",1-rain*.75f);
         key.intensity=strength*(1-rain*.59f);
         RenderSettings.fogDensity=.0027f+.003f*rain;

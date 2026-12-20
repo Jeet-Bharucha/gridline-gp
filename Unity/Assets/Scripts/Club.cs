@@ -65,7 +65,7 @@ public sealed class Club : IDisposable {
                 if(bytes.Length>160)continue;
                 var a=Encoding.ASCII.GetString(bytes).Split('|');
                 int circuit,n,q;
-                if(a.Length!=7||a[0]!="G81"||a[1]!=pin||!int.TryParse(a[2],out circuit)||!int.TryParse(a[3],out n)||
+                if(a.Length!=7||a[0]!="G82"||a[1]!=pin||!int.TryParse(a[2],out circuit)||!int.TryParse(a[3],out n)||
                    !int.TryParse(a[4],out q)||circuit<0||circuit>9||n!=1&&n!=3&&n!=5)continue;
                 var d=Driver.Read(a[6]);if(d==null||d.Finish<0)continue;
                 int index=cars.FindIndex(c=>c.Endpoint.Equals(ep)&&c.Id==d.Id);
@@ -90,7 +90,7 @@ public sealed class Club : IDisposable {
             }
             if(now<next||cars.Count==0)return;
             next=now+(start<0?.12:.047);
-            var packet=new StringBuilder("GRID81|").Append(++seq).Append('|').Append(start<0?-1:(int)Math.Max(0,(start-now)*1000));
+            var packet=new StringBuilder("GRID82|").Append(++seq).Append('|').Append(start<0?-1:(int)Math.Max(0,(start-now)*1000));
             foreach(var c in cars)packet.Append('|').Append(c.Encode());
             string text=packet.ToString();
             foreach(var c in cars)if(c.Finish>=0&&now-c.Seen<8)Send(text,c.Endpoint);
@@ -112,7 +112,7 @@ public sealed class Club : IDisposable {
         if(!IPAddress.TryParse(ip,out addr)||addr.GetAddressBytes().Length!=4||addr.GetAddressBytes()[0]>=224||addr.GetAddressBytes()[0]==0||
            pin.Length!=8||Clean(pin,8)!=pin||Clean(tag,4)==""||Clean(name,10)=="")throw new ArgumentException();
         endpoint=new IPEndPoint(addr,Port);
-        header="G81|"+pin+"|"+track+"|"+laps+"|";
+        header="G82|"+pin+"|"+track+"|"+laps+"|";
         me=new Driver{Id=Guid.NewGuid().GetHashCode(),Name=Clean(name,10),Tag=Clean(tag,4),Paint=paint};
         socket=new UdpClient(0);last=now;
     }
@@ -134,7 +134,7 @@ public sealed class Club : IDisposable {
             var a=Encoding.ASCII.GetString(b).Split('|');
             if(a.Length==2&&a[0]=="ERR"){Error=a[1];return;}
             int q,ms;
-            if(a.Length<4||a.Length>15||a[0]!="GRID81"||!int.TryParse(a[1],out q)||q<=received||!int.TryParse(a[2],out ms)||ms< -1||ms>5000)continue;
+            if(a.Length<4||a.Length>15||a[0]!="GRID82"||!int.TryParse(a[1],out q)||q<=received||!int.TryParse(a[2],out ms)||ms< -1||ms>5000)continue;
             var snapshot=new List<Driver>();
             for(int i=3;i<a.Length;i++){var driver=Driver.Read(a[i]);if(driver==null)break;snapshot.Add(driver);}
             int self=snapshot.FindIndex(x=>x.Id==me.Id);
