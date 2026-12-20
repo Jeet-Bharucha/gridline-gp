@@ -29,3 +29,14 @@ Then open http://localhost:8080.
 | `css/style.css` | Menus and HUD styling |
 | `js/tracks.js` | Circuit definitions |
 | `js/game.js` | Rendering, physics, AI, modes and menus |
+| `js/config.js` | Public Supabase URL and publishable key |
+| `js/online.js` | Accounts, clans, leaderboards and live races |
+| `supabase/` | Database migration and Supabase CLI settings |
+
+## Online play (Supabase)
+
+Online features use a Supabase project for logins (email and password), clans, time-trial leaderboards, and Realtime channels for live races of up to 8 players.
+
+1. Run `supabase/migrations/20261220012000_gridline_core.sql` once against the project, either in the Supabase SQL Editor or with `npx supabase db push`. It creates the `profiles`, `clans` and `lap_times` tables with Row Level Security.
+2. `js/config.js` holds the project URL and publishable key. Both are public by design. Never commit the secret key.
+3. Host the folder on any static host (Netlify, Vercel, Cloudflare Pages or GitHub Pages) and add the site's address under Supabase Auth, URL Configuration, so confirmation emails link back to the game.
