@@ -7,8 +7,8 @@ schemas = ["public"]
 
 [auth]
 enabled = true
-site_url = "http://localhost:8080"
-additional_redirect_urls = []
+site_url = "https://jeet-bharucha.github.io/gridline-gp/"
+additional_redirect_urls = ["http://localhost:8080"]
 
 [auth.email]
 enable_signup = true

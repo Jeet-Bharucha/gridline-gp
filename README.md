@@ -21,6 +21,8 @@ python3 -m http.server 8080
 
 Then open http://localhost:8080.
 
+The live game is at https://jeet-bharucha.github.io/gridline-gp/ (GitHub Pages, from `main`).
+
 ## Project layout
 
 | Path | What it is |
