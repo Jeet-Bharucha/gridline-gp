@@ -42,7 +42,7 @@ public partial class GridlineGame {
         }
         int color=paint;
         ApplyCar();
-        grid=new Grid(drive,mode==1?5:mode==2?1:0,mode==0?int.MaxValue:laps,pace);
+        grid=new Grid(drive,mode==1?(seasonRace?5:7):mode==2?1:0,mode==0?int.MaxValue:laps,pace);
         if(mode==2){drive.offset=host?2:-2;grid.cars[1].offset=-drive.offset;grid.cars[1].progress=0;}
         SetupStrategy();world.Place(drive,0);world.Field(grid,color);world.ShowLine(line);
         menu=false;lastGear=0;lastLight=-1;countdown=4;
@@ -70,7 +70,7 @@ public partial class GridlineGame {
         float a=H-129;
         Fill(new Rect(440,a-10,W-455,128),Ink);
         float cell=(W-493)/3;
-        for(int i=0;i<3;i++)if(Button(new Rect(449+i*(cell+8),a,cell,44),modes[i],mode==i)){mode=i;status="";}
+        for(int i=0;i<3;i++)if(Button(new Rect(449+i*(cell+8),a,cell,44),modes[i],mode==i)){mode=i;if(mode==2&&laps==2)laps=3;status="";}
         if(mode==2){
             if(Button(new Rect(449,a-99,cell,43),online?"ONLINE":"LOCAL WI-FI",online))online=!online;
             if(online){
@@ -106,6 +106,12 @@ public partial class GridlineGame {
     Rect Energy {get{return new Rect(W-185,H-181,165,49);}}
     void RaceHud(){
         if(mode==0)return;
+        if(mode==1){
+            float x=W/2-149,y=H-(TouchUI?143:119);
+            bool ready=drive.DrsReady;
+            if(Button(new Rect(x,y,156,46),drive.drs?"DRS OPEN":ready?(TouchUI?"DRS READY":"F   DRS READY"):"DRS LOCK",drive.drs||ready))drive.ToggleWing();
+            if(Button(new Rect(x+162,y,136,46),(TouchUI?"":"T   ")+(drive.Traction?"TC ON":"TC OFF"),drive.Traction))drive.Traction=!drive.Traction;
+        }
         Fill(new Rect(16,228,125,50),Ink);
         Label(new Rect(16,228,125,50),"P"+grid.Position+" / "+grid.cars.Length,23,Color.white,TextAnchor.MiddleCenter);
         Rect r=TouchUI?Energy:new Rect(W-226,H-107,208,40);Fill(r,grid.deploy?Accent:Ink);

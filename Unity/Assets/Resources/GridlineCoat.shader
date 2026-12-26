@@ -28,7 +28,7 @@ Shader "Gridline/Coachwork" {
    float4 _BaseColor,_BaseMap_ST;
    float _Carbon,_Smoothness,_Metallic,_Cutoff,_Cull;
    CBUFFER_END
-   float _GridStudio, _GridWet;
+   float _GridStudio, _GridWet, _GridNight, _GridPhase;
    struct Vary {
     float4 clipPos:SV_POSITION;
     float3 world:TEXCOORD0;
@@ -99,6 +99,14 @@ Shader "Gridline/Coachwork" {
      env=half3(.045,.055,.076)+max(r.y,0)*.17+
          gloss*gloss*(strip*half3(5,5.1,5.3)+side*half3(2.7,3.3,4)+rear*half3(3.3,2.9,2.5));
      lit*=.58;
+    }
+    else if(_GridNight>.5){
+     // Approximate the paired light banks at the player's pace without extra probes.
+     float3 axis=TransformWorldToObjectDir(r);
+     float phase=abs(frac(_GridPhase+axis.z*.58+i.local.z*.03125)-.5);
+     float band=1-smoothstep(.02,.055+(1-gloss)*.13,phase);
+     float bank=1-smoothstep(.04,.21,abs(abs(axis.x)-.96*r.y));
+     env+=half3(2.3,2.65,3.1)*band*bank*smoothstep(.12,.38,r.y)*gloss*gloss;
     }
     half3 f0=lerp(half3(.042,.042,.042),albedo,metal);
     half3 spec=lerp(f0,half3(1,1,1),rim);

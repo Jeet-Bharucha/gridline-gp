@@ -27,7 +27,7 @@ public partial class GridlineGame : MonoBehaviour {
         cam.nearClipPlane=.08f;cam.farClipPlane=1200;
         if(FindAnyObjectByType<AudioListener>()==null)gameObject.AddComponent<AudioListener>();
         LoadTuning();Restore();teamTag=PlayerPrefs.GetString("gp6.club","GP");help=!TouchUI;Optics();AudioStart();LoadMusic();
-        Load(0);
+        Load(Mathf.Max(0,Array.FindIndex(tracks,t=>t.id=="sgp")));
     }
     void Load(int id){
         if(world!=null)world.Remove();
@@ -38,7 +38,8 @@ public partial class GridlineGame : MonoBehaviour {
     Texture2D map;
     Vector2[] route;
     void BakeMap(Circuit t){
-        map=MapArt(t,out route,false);
+        if(map!=null)Destroy(map);
+        map=MapArt(t,out route,true);
     }
     readonly Texture2D[] maps=new Texture2D[10];
     Texture2D MapArt(Circuit t,out Vector2[] route,bool sectors){
@@ -115,6 +116,8 @@ public partial class GridlineGame : MonoBehaviour {
             paused=!paused;
         }
         if(paused)return;
+        if(mode==1&&Input.GetKeyDown(KeyCode.T))drive.Traction=!drive.Traction;
+        if(mode==1&&Input.GetKeyDown(KeyCode.F))drive.ToggleWing();
         if(Input.GetKeyDown(KeyCode.C))view=(view+1)%4;
         if(mode==1&&(drive.pit&&!drive.InLane||drive.CanBook(laps))&&Input.GetKeyDown(KeyCode.B))drive.pit=!drive.pit;
         if(!Connected&&Input.GetKeyDown(KeyCode.R)){Begin(false);return;}
@@ -176,14 +179,14 @@ public partial class GridlineGame : MonoBehaviour {
             cam.fieldOfView=41;cam.transform.position=t.TransformPoint(new Vector3(-3.12f,1.48f,6.32f));cam.transform.LookAt(t.position+Vector3.up*.59f);return;
         }
         if(menu){
-            float angle=.72f+.31f*Mathf.Sin(Time.time*.19f);
-            cam.fieldOfView=46;
-            cam.transform.position=t.TransformPoint(new Vector3(Mathf.Sin(angle)*10.7f,2.05f,Mathf.Cos(angle)*10.7f));
+            float angle=.91f+.19f*Mathf.Sin(Time.time*.19f);
+            cam.fieldOfView=38;
+            cam.transform.position=t.TransformPoint(new Vector3(Mathf.Sin(angle)*9.7f,1.31f,Mathf.Cos(angle)*9.7f));
             cam.transform.LookAt(t.position+Vector3.up*.54f);
-            cam.transform.Rotate(0,-16,0);
+            cam.transform.Rotate(0,-12,0);
         }else{
-            Vector3 p=view==0?new Vector3(0,1.73f,-5.55f):view==1?new Vector3(0,1.17f,.48f):new Vector3(0,4.2f,-11);
-            cam.fieldOfView=(view==0?54:62)+(float)drive.speed*.083f;
+            Vector3 p=view==0?new Vector3(0,2.03f,-6.68f):view==1?new Vector3(0,1.17f,.48f):new Vector3(0,4.2f,-11);
+            cam.fieldOfView=(view==0?49:62)+(float)drive.speed*.083f;
             float vibration=(float)(drive.impact*.028+drive.kerb*.009)*Mathf.Clamp01((float)drive.speed/15);
             if(view==1){
                 p.x-=Mathf.Clamp((float)drive.wheelAngle*.16f,-.038f,.038f);
@@ -191,7 +194,7 @@ public partial class GridlineGame : MonoBehaviour {
             }
             p.y+=vibration*Mathf.Sin(Time.time*89);
             cam.transform.position=t.TransformPoint(p);
-            cam.transform.LookAt(t.TransformPoint(new Vector3(0,.84f,view==1?6:7)));
+            cam.transform.LookAt(t.TransformPoint(new Vector3(view==0?(float)drive.wheelAngle*2:0,view==0?.36f:.84f,view==1?6:7)));
         }
     }
     void Fill(Rect r,Color c){
@@ -224,15 +227,23 @@ public partial class GridlineGame : MonoBehaviour {
         else if(menu){
             DrawMap(W-166,14,150);
             if(Button(new Rect(440,64,182,42),"DRIVER SETUP"))help=true;
-            if(Button(new Rect(636,64,182,42),"CLAN RACE",true)){clubSetup=true;roomNote="";}
+            if(Button(new Rect(636,64,182,42),"CLAN RACE",true)){if(laps==2)laps=3;clubSetup=true;roomNote="";}
             if(Button(new Rect(636,14,182,42),"GARAGE",true)){page=1;notice="";}
             if(Button(new Rect(440,14,182,42),quality==0?"FX   /   LITE":quality==1?"FX   /   SPORT":"FX   /   ULTRA")){quality=(quality+1)%3;ApplyQuality();}
+            if(Button(new Rect(440,114,378,44),"NIGHT SPRINT     /     2 LAPS     /     8 CARS")){
+                int circuit=Array.FindIndex(tracks,t=>t.id=="sgp");
+                if(circuit>=0){
+                    seasonRace=false;mode=1;laps=2;view=0;
+                    if(selected!=circuit)Load(circuit);
+                    Begin(false);GUI.matrix=old;return;
+                }
+            }
             float top=(H-442)/2;
             Fill(new Rect(14,top,410,442),Ink);
             Fill(new Rect(14,top,6,442),Accent);
             Label(new Rect(40,top+13,234,64),"GRIDLINE GP",31,Color.white);
             if(Button(new Rect(273,top+22,121,45),"TEAMS",true))OpenTeams();
-            Label(new Rect(42,top+75,345,30), "V10.0    /    "+modes[mode]+"    /    "+(selected+1).ToString("00")+"    OF    10",16,Soft);
+            Label(new Rect(42,top+75,345,30), "V11.0    /    "+modes[mode]+"    /    "+(selected+1).ToString("00")+"    OF    10",16,Soft);
             Label(new Rect(40,top+110,378,44),tracks[selected].name,25,Color.white);
             Label(new Rect(42,top+145,360,26),(tracks[selected].length/1000).ToString("F3")+" km     "+tracks[selected].time.ToUpperInvariant(),18,Soft);
             if(Button(new Rect(40,top+193,354,46),"CHANGE CIRCUIT")){preview=selected;choosing=true;}
@@ -241,7 +252,7 @@ public partial class GridlineGame : MonoBehaviour {
             if(Button(new Rect(280,top+249,114,46),traction?"TC ON":"TC OFF",traction)){traction=!traction;ResetRun();}
             Label(new Rect(40,top+171,350,22),"DRIVER ASSISTS",13,Soft);
             Options();
-            if(mode!=0){if(Button(new Rect(40,top+301,354,42),laps+" LAP(S)    /    CHANGE"))laps=laps==1?3:laps==3?5:1;}
+            if(mode!=0){if(Button(new Rect(40,top+301,354,42),laps+" LAP(S)    /    CHANGE"))laps=laps==1&&mode==1?2:laps<=2?3:laps==3?5:1;}
             else Label(new Rect(40,top+300,360,44),"PERSONAL BEST    "+TimeText(record),17,Soft);
             if(Button(new Rect(40,top+351,354,63),mode==2?"HOST DUEL":"START SESSION",true))Begin(mode==2);
         }else{

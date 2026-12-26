@@ -11,7 +11,7 @@ public partial class World {
         // Give the pit fascia its own paint before changing car colours.
         guide=Group("Brake markers",root.transform);
         var boards=Group("Grid boxes",root.transform);
-        for(int j=0;j<6;j++){
+        for(int j=0;j<8;j++){
             int k=Mathf.RoundToInt(8*j/(float)track.step);
             var box=Group("Box",boards);
             box.position=Point(k)+Right(k)*(j%2==1?-2:2)+Vector3.up*.039f;
@@ -38,6 +38,8 @@ public partial class World {
         for(int i=1;i<g.cars.Length;i++){
             Design look=club!=null?Design.Decode(club.Drivers[club.Slot(i)].Paint):
                 new Design{body=(paint+i)%12,trim=(paint+i+5)%12,number=i*13,pattern=i%6,finish=i%3,rims=i%4,helmet=i%6,suit=i%6,kit=i%3};
+            if(club==null&&g.cars.Length==8)
+                look=Design.TeamLook((Mathf.Max(0,studioMark)+i)%Design.Teams.Length,look);
             Transform rival=Object.Instantiate(car,root.transform);
             rivals.Add(rival);
             Dress(rival,i,look);

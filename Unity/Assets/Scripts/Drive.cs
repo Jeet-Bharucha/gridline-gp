@@ -36,6 +36,17 @@ public partial class Drive {
     public double speed,progress,offset,heading,steer,clock,lastLap,best;
     public int laps;
     public bool Assisted, BrakeAssist, Traction;
+    public bool drs {get;private set;}
+    public double throttleInput,brakeInput;
+    public bool DrsReady {
+        get {
+            if(!strategy||road.step<=0||speed<32||wet>.12||InLane||service>0||contact||runoff>.05||Math.Abs(steer)>.22)return false;
+            for(int j=0;j<road.Count&&j*road.step<72;j++)
+                if(Math.Abs(road.bend[road.Wrap(Index+j)])>.0025)return false;
+            return true;
+        }
+    }
+    public void ToggleWing(){drs=!drs&&DrsReady;}
     public double impact, slip, runoff, kerb, acceleration, wheelAngle;
     public bool contact;
     public const double WallDistance=3.25;
@@ -101,6 +112,8 @@ public partial class Drive {
     public int Index {get{return road.Wrap((int)Math.Floor(progress/road.step));}}
     static double Limit(double x,double a,double b){return Math.Max(a,Math.Min(b,x));}
     public void Tick(double dt,double wheel,double gas,double brake){
+        throttleInput=brakeInput=0;
+        if(service>0||InLane)drs=false;
         if(service>0){
             speed=0;clock+=dt;service=Math.Max(0,service-dt);
             if(service==0){progress=road.Box;RefreshTyres(); wear=damage=0;compound=nextTyre;pit=false;}
@@ -109,7 +122,7 @@ public partial class Drive {
         if(strategy&&pit&&!InLane&&road.length-progress<=Entry&&road.length-progress>260){
             InLane=true;entryOffset=offset;entryAt=progress-road.length;
         }
-        if(InLane){LaneTick(dt);return;}
+        if(InLane){drs=false;LaneTick(dt);return;}
         int i=Index;
         double k=road.bend[i],grip=15+0.0038*speed*speed;
         double target=97;
@@ -135,7 +148,10 @@ public partial class Drive {
         double thrust=Math.Min(12.8,530/Math.Max(speed,1));
         double traction=surface*(1-.26*Math.Abs(steer));
         if(Traction)gas=Math.Min(gas,traction);
-        double drag=.00057*(1+.09*wing)*speed*speed+.26+runoff*(1.6+.00085*speed*speed);
+        throttleInput=gas;brakeInput=brake;
+        if(drs&&(brake>.01||gas<.55||Math.Abs(wheel)>.3||!DrsReady))drs=false;
+        if(drs)grip*=.94;
+        double drag=(drs?.78:1)*.00057*(1+.09*wing)*speed*speed+.26+runoff*(1.6+.00085*speed*speed);
         acceleration=gas*thrust*power*delivery*(1-.35*damage)*(1-.15*wet)-brake*(22+.002*speed*speed)*surface-drag;
         speed=Limit(speed+dt*acceleration,0,97);
         // Quick release prevents a held digital steering input after lifting a key.

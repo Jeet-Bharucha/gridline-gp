@@ -9,7 +9,7 @@ public partial class GridlineGame {
     string notice="",prize="";
     static readonly string[] rubber={"SOFT","HARD","WET"};
     static readonly string[] skies={"CLEAR","RAIN","DYNAMIC"};
-    static readonly string[] names={"YOU","KAI","MILA","ARI","EVAN","NICO"};
+    static readonly string[] names={"YOU","KAI","MILA","ARI","EVAN","NICO","ZURI","LEO"};
     void Restore(){
         try{profile=PlayerPrefs.HasKey(SaveKey)?JsonUtility.FromJson<Career>(PlayerPrefs.GetString(SaveKey)):new Career();}catch{profile=null;}
         if(profile==null||profile.points==null||profile.points.Length!=6||profile.motor==null||profile.motor.Length!=3||profile.aero==null||profile.aero.Length!=3||profile.driver==null||profile.chassis<0||profile.chassis>2||profile.round<0||profile.round>10)profile=new Career();

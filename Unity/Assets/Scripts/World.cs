@@ -68,6 +68,7 @@ public partial class World {
     public World(Circuit t){
         Shader.SetGlobalFloat("_GridStudio",0);
         Shader.SetGlobalFloat("_GridWet",0);
+        Shader.SetGlobalFloat("_GridNight",t.time=="night"?1:0);
         track=t;root=new GameObject(t.name);float w=(float)t.width;
         Part(root.transform,t.theme=="desert"?"C9AE80":t.theme=="city"?"697080":"56763B",new Vector3(0,-.55f,0),new Vector3(9000,1,9000));
         Strip("343942",-w,w,.02f,.02f);
@@ -123,6 +124,10 @@ public partial class World {
         if(sidewall!=d.compound){
             sidewall=d.compound;
             Paint("ED3C37").color=sidewall==0?new Color(.95f,.13f,.1f):sidewall==1?Color.white:new Color(.1f,.45f,1);
+        }
+        if(track.time=="night"){
+            float spacing=Mathf.Max(1,Mathf.RoundToInt(32/(float)track.step))*(float)track.step;
+            Shader.SetGlobalFloat("_GridPhase",(float)(d.progress/spacing));
         }
         int i=d.Index;float f=(float)(d.progress/track.step-i);
         var dir=Vector3.Lerp(Point(i+1)-Point(i-1),Point(i+2)-Point(i),f);

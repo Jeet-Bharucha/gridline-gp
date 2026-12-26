@@ -44,7 +44,9 @@ public partial class World {
             RenderSettings.skybox=sky;
         }
         if(!night && !dusk)return;
+        if(night)NightCircuit();
         for(int i=0;i<track.Count;i+=26){
+            if(night)break;
             if(Covered(i))continue;
             var pole=Group("Track lighting",root.transform);
             int side=(i/26)%2==0?1:-1;

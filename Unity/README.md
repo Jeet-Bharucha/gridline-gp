@@ -1,4 +1,12 @@
-# Gridline GP | Unity 10.0
+# Gridline GP | Unity 11.0
+
+## Night Sprint
+
+Choose Night Sprint for two laps of Marina Bay against seven AI cars in the selected weather. Regular Grand Prix races also use eight cars. Championship races keep their six-car field. Night circuits feature paired floodlights, illuminated towers, gantries and simulated light bands on the paint.
+
+In Grand Prix, hold the throttle and tap DRS READY (F) on a dry straight above 115 km/h. Opening the wing reduces drag and grip. Braking, lifting, steering hard or approaching a bend closes it. Toggle traction control with TC (T). The sector map and pedal indicators help you time your inputs.
+
+For an on-device check, run a dry sprint, brake with the wing open, then try rain. Compare frame pacing and moving highlights on the start straight in Lite and Sport.
 
 ## Live graphics preview
 

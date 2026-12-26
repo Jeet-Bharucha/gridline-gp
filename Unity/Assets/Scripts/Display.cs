@@ -20,8 +20,12 @@ public partial class GridlineGame {
     void SpeedPanel(string surface){
         float x=TouchUI?W/2-161:W-306,y=H-60;
         Fill(new Rect(x,y,TouchUI?322:288,49),Ink);
+        float width=TouchUI?322:288;
+        Fill(new Rect(x,y-4,width,3),Slate);
+        Fill(new Rect(x,y-4,width*(float)drive.throttleInput,3),Mint);
+        Fill(new Rect(x,y-4,width*(float)drive.brakeInput,3),Accent);
         Label(new Rect(x+11,y,162,46),Mathf.RoundToInt((float)drive.speed*3.6f)+" km/h",23,Color.white);
-        Label(new Rect(x+156,y,139,46),(manual?"M":"G")+drive.Gear+"  "+surface,16,drive.contact?Accent:Soft);
+        Label(new Rect(x+142,y,140,46),(manual?"M":"G")+drive.Gear+"  "+(surface=="TRACK"?((int)drive.RPM)+" RPM":surface),16,drive.contact?Accent:Soft);
         for(int j=0;j<18;j++){
             float seg=(TouchUI?322:288)/18f;
             Fill(new Rect(x+j*seg,y+43,seg-2,5),drive.Revs*18>j?(j<10?Mint:j<15?Accent:Color.cyan):Slate);
@@ -31,12 +35,12 @@ public partial class GridlineGame {
         if(mode==0)return;
         int[] order=grid.Order();
         float x=153;
-        int first=Mathf.Clamp(System.Array.IndexOf(order,0)-3,0,Mathf.Max(0,order.Length-7));
-        for(int i=first;i<Mathf.Min(first+7,order.Length);i++){
-            float y=99+(i-first)*28;
+        int first=Mathf.Clamp(System.Array.IndexOf(order,0)-3,0,Mathf.Max(0,order.Length-8));
+        for(int i=first;i<Mathf.Min(first+8,order.Length);i++){
+            float y=96+(i-first)*25;
             int k=order[i];
-            Fill(new Rect(x,y,149,25),k==0?Accent:Ink);
-            Fill(new Rect(x,y,29,25),new Color(.94f,.67f,.08f));
+            Fill(new Rect(x,y,149,24),k==0?Accent:Ink);
+            Fill(new Rect(x,y,29,25),k==0?Accent:Color.Lerp(Slate,Mint,.24f));
             Label(new Rect(x+7,y,25,25),(i+1).ToString(),15,Color.white);
             Label(new Rect(x+36,y,111,25),club!=null?club.Drivers[club.Slot(k)].Tag+"  "+club.Drivers[club.Slot(k)].Name:mode==2&&k==1?"FRIEND":names[k],club!=null?11:14,Color.white);
         }
